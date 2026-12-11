@@ -10,6 +10,7 @@ from datetime import timedelta
 from app.config import get_settings
 from app.database import get_db
 from app.security import new_id, utcnow
+from app.services.job_rules import get_assessment_rules
 from app.services.scoring_service import evaluate_attempt
 
 logger = logging.getLogger(__name__)
@@ -22,12 +23,12 @@ class AssessmentError(Exception):
     pass
 
 
-async def _select_questions(job_role: str, candidate_id: str) -> list[dict]:
+async def _select_questions(job_role: str, candidate_id: str, total: int) -> list[dict]:
     db = get_db()
     all_questions = await db.question_banks.find(
         {"job_role": job_role, "active": True}
     ).to_list(length=None)
-    if len(all_questions) < settings.assessment_total_questions:
+    if len(all_questions) < total:
         raise AssessmentError("Question bank does not have enough active questions for this role.")
 
     previously_used_cursor = db.assessment_attempts.find(
@@ -41,7 +42,6 @@ async def _select_questions(job_role: str, candidate_id: str) -> list[dict]:
     for q in all_questions:
         by_difficulty.setdefault(q.get("difficulty", "medium"), []).append(q)
 
-    total = settings.assessment_total_questions
     selected: list[dict] = []
     for difficulty, ratio in DIFFICULTY_SPLIT.items():
         pool = by_difficulty.get(difficulty, [])
@@ -64,14 +64,15 @@ async def _select_questions(job_role: str, candidate_id: str) -> list[dict]:
 
 async def get_instructions(candidate: dict) -> dict:
     db = get_db()
+    rules = await get_assessment_rules(candidate["job_role"])
     existing_attempt = await db.assessment_attempts.find_one({"candidate_id": candidate["candidate_id"]})
     return {
         "candidate_name": candidate["full_name"],
         "job_role": candidate["job_role"],
-        "total_questions": settings.assessment_total_questions,
-        "duration_minutes": settings.assessment_duration_minutes,
-        "total_marks": settings.assessment_total_questions,
-        "passing_marks": settings.assessment_pass_marks,
+        "total_questions": rules["questions"],
+        "duration_minutes": rules["duration_minutes"],
+        "total_marks": rules["questions"],
+        "passing_marks": rules["pass_marks"],
         "already_attempted": existing_attempt is not None,
         "attempt_status": existing_attempt["attempt_status"] if existing_attempt else None,
     }
@@ -84,9 +85,10 @@ async def start_assessment(candidate: dict) -> dict:
     if existing:
         raise AssessmentError("An assessment attempt already exists for this candidate.")
 
-    questions = await _select_questions(candidate["job_role"], candidate["candidate_id"])
+    rules = await get_assessment_rules(candidate["job_role"])
+    questions = await _select_questions(candidate["job_role"], candidate["candidate_id"], rules["questions"])
     now = utcnow()
-    end_time = now + timedelta(minutes=settings.assessment_duration_minutes)
+    end_time = now + timedelta(minutes=rules["duration_minutes"])
 
     attempt = {
         "attempt_id": new_id("ATT"),
@@ -95,7 +97,7 @@ async def start_assessment(candidate: dict) -> dict:
         "assigned_question_ids": [q["question_id"] for q in questions],
         "start_time": now,
         "end_time": end_time,
-        "duration": settings.assessment_duration_minutes * 60,
+        "duration": rules["duration_minutes"] * 60,
         "attempt_status": "IN_PROGRESS",
         "violation_count": 0,
         "submission_status": "NOT_SUBMITTED",

@@ -7,10 +7,10 @@ import Navbar from '../components/Navbar'
 import { isLoggedIn } from '../lib/session'
 import type { InstructionsOut } from '../types'
 
-const RULES = [
-  'The assessment contains 40 questions.',
-  'The total duration is 45 minutes.',
-  'Every question carries one mark.',
+const buildRules = (d: InstructionsOut) => [
+  `The assessment contains ${d.total_questions} questions.`,
+  `The total duration is ${d.duration_minutes} minutes.`,
+  `Every question carries one mark. You need ${d.passing_marks} out of ${d.total_marks} to pass.`,
   'Questions are specific to your selected job role.',
   'Questions are randomized for every attempt.',
   'Do not switch browser tabs during the assessment.',
@@ -118,7 +118,7 @@ export default function InstructionsPage() {
               <h2 className="text-sm font-bold">Assessment Rules</h2>
             </div>
             <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-amber-900">
-              {RULES.map((rule) => (
+              {buildRules(data).map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}
             </ol>

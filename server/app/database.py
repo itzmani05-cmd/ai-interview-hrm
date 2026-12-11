@@ -67,6 +67,10 @@ TABLES: dict[str, dict[str, str]] = {
         "assessment_topics": "json",
         "screening_threshold": "int",
         "active": "bool",
+        # Per-job assessment rules; NULL means "use the service-wide default".
+        "assessment_questions": "int",
+        "assessment_duration_minutes": "int",
+        "pass_marks": "int",
     },
     "screening_results": {
         "screening_id": "text",
@@ -178,6 +182,9 @@ def schema_ddl() -> list[str]:
         # Backend connects with a privileged role; RLS with no policies keeps
         # these tables closed to anon/authenticated API roles if the schema is
         # ever exposed.
+        # Tables created before a column existed pick it up here.
+        for c, t in cols.items():
+            stmts.append(f'ALTER TABLE {SCHEMA}."{table}" ADD COLUMN IF NOT EXISTS "{c}" {_SQL_TYPES[t]}')
         stmts.append(f'ALTER TABLE {SCHEMA}."{table}" ENABLE ROW LEVEL SECURITY')
     for table, unique, cols in INDEXES:
         name = f"{table}_{'_'.join(cols)}_{'uq' if unique else 'idx'}"

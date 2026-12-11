@@ -10,7 +10,7 @@ from slowapi.errors import RateLimitExceeded
 from app.config import get_settings
 from app.database import close_client, create_indexes, get_db
 from app.rate_limit import limiter
-from app.routers import applications, assessment, auth, jobs, results, screening
+from app.routers import applications, assessment, auth, internal, jobs, results, screening
 from app.seed import seed_job_roles, seed_question_banks
 
 logging.basicConfig(level=logging.INFO)
@@ -65,6 +65,7 @@ app.include_router(screening.router)
 app.include_router(auth.router)
 app.include_router(assessment.router)
 app.include_router(results.router)
+app.include_router(internal.router)
 
 
 @app.get("/api/health")

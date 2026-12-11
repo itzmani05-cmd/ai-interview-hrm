@@ -1,7 +1,8 @@
 """Objective scoring engine for Round 2 (Online Assessment).
 
 Marks are calculated strictly from the backend answer key — never from any
-AI judgement — per the one-mark-per-question, 40-question, 33-pass-mark rule.
+AI judgement — per the one-mark-per-question rule. Question count and pass mark are set per job
+(defaults: 40 questions, 33 to pass).
 """
 
 import logging
@@ -9,17 +10,19 @@ import logging
 from app.config import get_settings
 from app.database import get_db
 from app.security import new_id, utcnow
+from app.services.job_rules import get_assessment_rules
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 
-def _final_status(attempt: dict, obtained_marks: int) -> str:
+def _final_status(attempt: dict, obtained_marks: int, pass_marks: int | None = None) -> str:
     if attempt["attempt_status"] == "DISQUALIFIED":
         return "DISQUALIFIED"
     if attempt["attempt_status"] == "INCOMPLETE":
         return "INCOMPLETE"
-    return "PASSED" if obtained_marks >= settings.assessment_pass_marks else "FAILED"
+    needed = settings.assessment_pass_marks if pass_marks is None else pass_marks
+    return "PASSED" if obtained_marks >= needed else "FAILED"
 
 
 async def evaluate_attempt(attempt: dict) -> dict:
@@ -49,7 +52,8 @@ async def evaluate_attempt(attempt: dict) -> dict:
 
     obtained_marks = correct
     percentage = round((obtained_marks / total_questions) * 100, 2) if total_questions else 0.0
-    final_status = _final_status(attempt, obtained_marks)
+    rules = await get_assessment_rules(attempt["job_role"])
+    final_status = _final_status(attempt, obtained_marks, rules["pass_marks"])
 
     end_time = attempt.get("end_time") or utcnow()
     start_time = attempt["start_time"]
@@ -60,7 +64,7 @@ async def evaluate_attempt(attempt: dict) -> dict:
         "candidate_id": attempt["candidate_id"],
         "attempt_id": attempt["attempt_id"],
         "job_role": attempt["job_role"],
-        "total_marks": settings.assessment_total_questions,
+        "total_marks": total_questions,
         "obtained_marks": obtained_marks,
         "percentage": percentage,
         "correct_answers": correct,

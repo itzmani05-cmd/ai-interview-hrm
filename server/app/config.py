@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     candidate_session_expiry_minutes: int = 90
 
+    # Shared secret the HRM sends to fetch resumes. Empty disables the endpoint.
+    internal_api_key: str = ""
+
     # Resume storage
     resume_storage_path: str = "./storage/resumes"
     max_resume_size_mb: int = 5

@@ -18,6 +18,20 @@ logger = logging.getLogger(__name__)
 async def seed_job_roles(db: Database) -> None:
     for role in JOB_ROLES:
         await db.job_roles.update_one({"role_id": role["role_id"]}, {"$set": role}, upsert=True)
+    # Give older jobs explicit rules (new jobs added from the HRM already carry theirs).
+    from app.config import get_settings
+    from app.database import _get_pool
+
+    s = get_settings()
+    pool = await _get_pool()
+    await pool.execute(
+        'UPDATE screening."job_roles" SET '
+        '"assessment_questions" = COALESCE("assessment_questions", $1), '
+        '"assessment_duration_minutes" = COALESCE("assessment_duration_minutes", $2), '
+        '"pass_marks" = COALESCE("pass_marks", $3) '
+        'WHERE "assessment_questions" IS NULL OR "assessment_duration_minutes" IS NULL OR "pass_marks" IS NULL',
+        s.assessment_total_questions, s.assessment_duration_minutes, s.assessment_pass_marks,
+    )
     logger.info("Seeded %d job roles.", len(JOB_ROLES))
 
 
