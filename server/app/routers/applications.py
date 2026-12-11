@@ -3,6 +3,7 @@ import os
 import uuid
 from datetime import datetime
 
+import asyncpg
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile, status
 
 from app.config import get_settings
@@ -86,7 +87,15 @@ async def create_application(
         "authentication_status": "NOT_VERIFIED",
     }
 
-    await db.candidates.insert_one(candidate_doc)
+    try:
+        await db.candidates.insert_one(candidate_doc)
+    except asyncpg.UniqueViolationError:
+        # Lost a race with a concurrent identical submission.
+        os.remove(stored_path)
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An application already exists for this email and job role.",
+        )
 
     background_tasks.add_task(run_screening, candidate_id)
 

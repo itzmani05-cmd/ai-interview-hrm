@@ -1,4 +1,4 @@
-"""Seeds predefined job roles and question banks into MongoDB.
+"""Seeds predefined job roles and question banks into Supabase Postgres (`screening` schema).
 
 Runs automatically on API startup (idempotent upserts) and can also be run
 standalone: `python -m app.seed`.
@@ -7,8 +7,7 @@ standalone: `python -m app.seed`.
 import asyncio
 import logging
 
-from motor.motor_asyncio import AsyncIOMotorDatabase
-
+from app.database import Database
 from app.data.job_roles_seed import JOB_ROLES
 from app.data.question_bank_seed import ANNOTATION_OPERATOR_QUESTIONS, DATA_ENTRY_AGENT_QUESTIONS
 from app.security import new_id
@@ -16,13 +15,13 @@ from app.security import new_id
 logger = logging.getLogger(__name__)
 
 
-async def seed_job_roles(db: AsyncIOMotorDatabase) -> None:
+async def seed_job_roles(db: Database) -> None:
     for role in JOB_ROLES:
         await db.job_roles.update_one({"role_id": role["role_id"]}, {"$set": role}, upsert=True)
     logger.info("Seeded %d job roles.", len(JOB_ROLES))
 
 
-async def _seed_question_set(db: AsyncIOMotorDatabase, job_role_name: str, questions: list[tuple]) -> None:
+async def _seed_question_set(db: Database, job_role_name: str, questions: list[tuple]) -> None:
     existing_count = await db.question_banks.count_documents({"job_role": job_role_name})
     if existing_count >= len(questions):
         return
@@ -46,7 +45,7 @@ async def _seed_question_set(db: AsyncIOMotorDatabase, job_role_name: str, quest
     logger.info("Seeded %d questions for %s.", len(docs), job_role_name)
 
 
-async def seed_question_banks(db: AsyncIOMotorDatabase) -> None:
+async def seed_question_banks(db: Database) -> None:
     await _seed_question_set(db, "Data Entry Agent", DATA_ENTRY_AGENT_QUESTIONS)
     await _seed_question_set(db, "Annotation Operator", ANNOTATION_OPERATOR_QUESTIONS)
 

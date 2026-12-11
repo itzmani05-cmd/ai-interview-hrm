@@ -8,16 +8,23 @@ configured `screening_threshold`, so the business rule stays consistent and
 auditable regardless of model wording.
 """
 
+import asyncio
 import json
 import logging
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+# Retry transient Gemini failures (overload / rate limit / server errors).
+RETRYABLE_CODES = {429, 500, 503, 504}
+MAX_ATTEMPTS = 5
+BASE_DELAY_SECONDS = 2  # waits 2, 4, 8, 16s between attempts
 
 
 class AIScreeningError(Exception):
@@ -105,18 +112,32 @@ async def screen_resume(resume_text: str, job_role: dict) -> dict:
     client = _get_client()
     prompt = _build_prompt(resume_text, job_role)
 
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=SCREENING_RESPONSE_SCHEMA,
+        temperature=0.2,
+    )
+
     try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=SCREENING_RESPONSE_SCHEMA,
-                temperature=0.2,
-            ),
-        )
-        raw = response.text
-        data = json.loads(raw)
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                response = await asyncio.to_thread(
+                    client.models.generate_content,
+                    model="gemini-3.5-flash-lite",
+                    contents=prompt,
+                    config=config,
+                )
+                break
+            except genai_errors.APIError as exc:
+                if exc.code not in RETRYABLE_CODES or attempt == MAX_ATTEMPTS:
+                    raise
+                delay = BASE_DELAY_SECONDS * 2 ** (attempt - 1)
+                logger.warning(
+                    "Gemini transient error %s (attempt %d/%d); retrying in %ds",
+                    exc.code, attempt, MAX_ATTEMPTS, delay,
+                )
+                await asyncio.sleep(delay)
+        data = json.loads(response.text)
     except json.JSONDecodeError as exc:
         raise AIScreeningError(f"Gemini returned invalid JSON: {exc}") from exc
     except Exception as exc:  # noqa: BLE001

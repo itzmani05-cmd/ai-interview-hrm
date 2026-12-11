@@ -3,18 +3,18 @@
 Candidate-facing recruitment platform for BIGWIGS TECHNOLOGIES PRIVATE LIMITED.
 No HR login, HR dashboard, admin panel, or job-management UI exists by design —
 job roles and question banks are predefined in `backend/app/data/` and seeded
-into MongoDB on startup.
+into Supabase Postgres on startup.
 
 ## Architecture
 
 ```
-backend/   FastAPI + MongoDB (Motor) + Google Gemini + Resend
+backend/   FastAPI + Supabase Postgres (asyncpg) + Google Gemini + Resend
 frontend/  React + TypeScript + Vite + Tailwind CSS v4 + Framer Motion
 ```
 
 ## Workflow implemented
 
-1. Candidate applies (`/apply`) with resume upload → stored in MongoDB, a
+1. Candidate applies (`/apply`) with resume upload → stored in Postgres, a
    background task runs AI resume screening (Round 1).
 2. Gemini extracts and semantically scores the resume against the selected
    role's predefined requirements → `SHORTLISTED` / `NOT_SHORTLISTED` /
@@ -39,7 +39,7 @@ cd backend
 python -m venv venv
 ./venv/Scripts/activate        # Windows
 pip install -r requirements.txt
-cp .env.example .env           # then fill in MONGODB_URI, GEMINI_API_KEY, RESEND_API_KEY, JWT_SECRET
+cp .env.example .env           # then fill in DATABASE_URL, GEMINI_API_KEY, RESEND_API_KEY, JWT_SECRET
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -59,10 +59,13 @@ App: http://localhost:5173
 
 ## What you must supply
 
-- **MongoDB Atlas** connection string (`MONGODB_URI`). No local Mongo was
-  available in this environment to run a live end-to-end test, so verification
-  here was via unit tests + API route/import checks — run the app yourself
-  against a real Atlas cluster to exercise the full flow.
+- **`DATABASE_URL`** — the HRM's Supabase Postgres connection string (the
+  pooled one, same value as `server/.env` in the HRM). On startup the app
+  creates its own `screening` schema (candidates, job_roles, question_banks,
+  assessment_*, violations, email_logs, screening_results), separate from the
+  HRM's `public` schema so Prisma migrations never touch it. To create it by
+  hand instead (e.g. in the Supabase SQL editor): `python -m app.database`
+  prints the DDL.
 - **`GEMINI_API_KEY`** — without it, Round 1 screening returns a clear
   `PROCESSING_FAILED` / configuration error rather than fake results.
 - **`RESEND_API_KEY`** — without it, emails are logged as `FAILED` in
