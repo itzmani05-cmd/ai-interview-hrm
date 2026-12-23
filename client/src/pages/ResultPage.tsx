@@ -1,6 +1,8 @@
+import { buttonClass } from '../components/ui'
 import { AlertOctagon, CheckCircle2, Clock3, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { exitFullscreen } from '../hooks/useViolationMonitor'
 import client, { getApiErrorMessage } from '../api/client'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
@@ -8,10 +10,11 @@ import { clearSession, getCandidateId, isLoggedIn } from '../lib/session'
 import type { ResultOut } from '../types'
 
 const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; bg: string; label: string }> = {
-  PASSED: { icon: CheckCircle2, color: 'text-green-600', bg: 'bg-green-100', label: 'Passed' },
-  FAILED: { icon: XCircle, color: 'text-red-600', bg: 'bg-red-100', label: 'Not Successful' },
-  DISQUALIFIED: { icon: AlertOctagon, color: 'text-red-600', bg: 'bg-red-100', label: 'Disqualified' },
-  INCOMPLETE: { icon: Clock3, color: 'text-amber-600', bg: 'bg-amber-100', label: 'Incomplete' },
+  PASSED: { icon: CheckCircle2, color: 'text-success-text', bg: 'bg-success-bg', label: 'Passed' },
+  FAILED: { icon: XCircle, color: 'text-danger-text', bg: 'bg-danger-bg', label: 'Not Successful' },
+  DISQUALIFIED: { icon: AlertOctagon, color: 'text-danger-text', bg: 'bg-danger-bg', label: 'Disqualified' },
+  INCOMPLETE: { icon: Clock3, color: 'text-warning-text', bg: 'bg-warning-bg', label: 'Incomplete' },
+  IN_PROGRESS: { icon: CheckCircle2, color: 'text-success-text', bg: 'bg-success-bg', label: 'Round passed' },
 }
 
 export default function ResultPage() {
@@ -34,7 +37,8 @@ export default function ResultPage() {
       .get<ResultOut>(`/api/results/${candidateId}`)
       .then((res) => {
         setResult(res.data)
-        clearSession()
+        // Stay signed in while there are rounds left to take.
+        if (res.data.overall_status !== 'IN_PROGRESS') clearSession()
       })
       .catch((err) =>
         setError(
@@ -46,18 +50,27 @@ export default function ResultPage() {
       )
   }, [navigate, retryKey])
 
-  const config = result ? STATUS_CONFIG[result.final_status] : null
+  // Signs out and leaves. Browsers only let a page close a tab it opened itself,
+  // so otherwise the candidate lands on the careers page.
+  const close = async () => {
+    await exitFullscreen().catch(() => {})
+    clearSession()
+    window.close()
+    navigate('/careers', { replace: true })
+  }
+
+  const config = result ? STATUS_CONFIG[result.overall_status] : null
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="app-panel flex min-h-full flex-col">
       <Navbar />
       <main className="flex flex-1 items-center justify-center px-5 py-16">
         {error && !result && (
           <div className="max-w-md text-center">
-            <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-700">{error}</p>
+            <p className="rounded-lg bg-warning-bg p-4 text-sm text-warning-text">{error}</p>
             <button
               onClick={() => setRetryKey((k) => k + 1)}
-              className="mt-4 rounded-full bg-navy-900 px-5 py-2 text-sm font-semibold text-white"
+              className={`${buttonClass('primary')} mt-4`}
             >
               Try Again
             </button>
@@ -65,40 +78,52 @@ export default function ResultPage() {
         )}
 
         {result && config && (
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div className="w-full max-w-lg rounded-surface border border-border-base bg-surface-container-lowest p-8 text-center shadow-sm">
             <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${config.bg} ${config.color}`}>
               <config.icon size={32} />
             </div>
-            <h1 className="mt-5 text-xl font-bold text-navy-900">Assessment {config.label}</h1>
-            <p className="mt-2 text-sm text-slate-500">
-              Your result has also been sent to your registered email address.
-            </p>
+            <h1 className="mt-5 text-xl font-bold text-on-surface">
+              {result.overall_status === 'IN_PROGRESS' ? config.label : `Assessment ${config.label}`}
+            </h1>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 text-left text-sm">
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-slate-500">Marks Obtained</p>
-                <p className="mt-1 text-lg font-bold text-navy-900">
-                  {result.obtained_marks}/{result.total_marks}
-                </p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-slate-500">Percentage</p>
-                <p className="mt-1 text-lg font-bold text-navy-900">{result.percentage}%</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-slate-500">Correct Answers</p>
-                <p className="mt-1 text-lg font-bold text-navy-900">{result.correct_answers}</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-slate-500">Unanswered</p>
-                <p className="mt-1 text-lg font-bold text-navy-900">{result.unanswered_questions}</p>
-              </div>
+            <ul className="mt-6 space-y-2 text-left text-sm">
+              {result.rounds.map((r) => (
+                <li key={r.round} className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4">
+                  <span className="font-semibold text-on-surface">{r.label}</span>
+                  <span className="text-right text-on-surface-variant">
+                    {r.status === 'NOT_STARTED'
+                      ? 'Not taken'
+                      : r.words_per_minute != null
+                        ? `${r.words_per_minute} WPM · ${r.accuracy}%`
+                        : r.total_marks != null && `${r.obtained_marks}/${r.total_marks}`}
+                    {r.status !== 'NOT_STARTED' && (
+                      <span className={`ml-2 font-semibold ${r.status === 'PASSED' ? 'text-success-text' : 'text-danger-text'}`}>
+                        {STATUS_CONFIG[r.status]?.label}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            {result.next_round_label ? (
+              <button
+                onClick={() => navigate('/assessment/instructions')}
+                className={`${buttonClass('primary')} mt-6`}
+              >
+                Continue to {result.next_round_label}
+              </button>
+            ) : (
+              <p className="mt-6 text-xs text-outline">
+                The result has also been sent to your registered email address. This assessment session is now
+                closed.
+              </p>
+            )}
+            <div className="mt-4">
+              <button onClick={close} className={buttonClass('secondary')}>
+                Close
+              </button>
             </div>
-
-            <p className="mt-6 text-xs text-slate-400">
-              Further recruitment updates, if applicable, will be communicated through your
-              registered email address. This assessment session is now closed.
-            </p>
           </div>
         )}
       </main>

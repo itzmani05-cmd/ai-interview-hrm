@@ -10,6 +10,9 @@ from app.config import get_settings
 from app.database import get_db
 from app.schemas.application import ApplicationConfirmation, ApplicationCreate
 from app.security import generate_application_id, utcnow
+from app.services.eligibility import add_months, blocked_until, hash_aadhaar, normalise_aadhaar, wait_message
+from app.services.email_service import send_shortlisted_email
+from app.services.job_rules import is_screening_enabled
 from app.services.screening_service import run_screening
 
 logger = logging.getLogger(__name__)
@@ -45,6 +48,7 @@ async def create_application(
     email: str = Form(...),
     dob: str = Form(...),
     phone: str = Form(...),
+    aadhaar: str = Form(...),
     resume: UploadFile = File(...),
 ):
     payload = ApplicationCreate(full_name=full_name, job_role=job_role, email=email, dob=dob, phone=phone)
@@ -54,11 +58,23 @@ async def create_application(
     if not role_doc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selected job role is not available.")
 
-    existing = await db.candidates.find_one({"email": payload.email.lower(), "job_role": payload.job_role})
-    if existing:
+    try:
+        aadhaar_digits = normalise_aadhaar(aadhaar)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    aadhaar_hash = hash_aadhaar(aadhaar_digits)
+
+    allowed = await blocked_until(aadhaar_hash, payload.email.lower())
+    if allowed:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=wait_message(allowed))
+
+    # An application for this job that is still current: they should sign in, not apply again.
+    earlier = await db.candidates.find({"email": payload.email.lower(), "job_role": payload.job_role}).to_list(None)
+    earlier += await db.candidates.find({"aadhaar_hash": aadhaar_hash, "job_role": payload.job_role}).to_list(None)
+    if any(add_months(c["application_date"], settings.retake_wait_months) > utcnow() for c in earlier):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="An application already exists for this email and job role.",
+            detail="You have already applied for this job role.",
         )
 
     content = await resume.read()
@@ -71,6 +87,7 @@ async def create_application(
     with open(stored_path, "wb") as f:
         f.write(content)
 
+    screening = role_doc.get("screening_enabled") is not False
     candidate_id = generate_application_id()
     now = utcnow()
     candidate_doc = {
@@ -80,10 +97,12 @@ async def create_application(
         "email": payload.email.lower(),
         "dob": datetime.combine(payload.dob, datetime.min.time()),
         "phone": payload.phone,
+        "aadhaar_hash": aadhaar_hash,
+        "aadhaar_last4": aadhaar_digits[-4:],
         "resume_path": stored_path,
         "resume_filename": resume.filename,
         "application_date": now,
-        "application_status": "PENDING_SCREENING",
+        "application_status": "PENDING_SCREENING" if screening else "SHORTLISTED",
         "authentication_status": "NOT_VERIFIED",
     }
 
@@ -97,13 +116,17 @@ async def create_application(
             detail="An application already exists for this email and job role.",
         )
 
-    background_tasks.add_task(run_screening, candidate_id)
+    if screening:
+        background_tasks.add_task(run_screening, candidate_id)
+    else:
+        background_tasks.add_task(send_shortlisted_email, candidate_doc, screened=False)
 
     return ApplicationConfirmation(
         application_id=candidate_id,
         candidate_name=payload.full_name,
         job_role=payload.job_role,
         submitted_at=now.isoformat(),
+        screening_enabled=screening,
     )
 
 
@@ -118,4 +141,5 @@ async def get_confirmation(application_id: str):
         candidate_name=candidate["full_name"],
         job_role=candidate["job_role"],
         submitted_at=candidate["application_date"].isoformat(),
+        screening_enabled=await is_screening_enabled(candidate["job_role"]),
     )

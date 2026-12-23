@@ -3,11 +3,18 @@ from datetime import date
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
+class JobRoundOut(BaseModel):
+    label: str
+    summary: str
+
+
 class JobRoleOut(BaseModel):
     role_id: str
     role_name: str
     description: str
-    assessment_topics: list[str]
+    required_skills: list[str]
+    qualification_requirements: str
+    rounds: list[JobRoundOut]
 
 
 class ApplicationCreate(BaseModel):
@@ -22,6 +29,10 @@ class ApplicationCreate(BaseModel):
     def dob_not_future(cls, v: date) -> date:
         if v >= date.today():
             raise ValueError("Date of birth must be in the past.")
+        today = date.today()
+        age = today.year - v.year - ((today.month, today.day) < (v.month, v.day))
+        if age < 18:
+            raise ValueError("Applicants must be at least 18 years old.")
         return v
 
     @field_validator("phone")
@@ -45,8 +56,4 @@ class ApplicationConfirmation(BaseModel):
     candidate_name: str
     job_role: str
     submitted_at: str
-    message: str = (
-        "Your resume is being reviewed by our AI-powered recruitment system. "
-        "You will receive an update regarding your application through your "
-        "registered email address."
-    )
+    screening_enabled: bool = True

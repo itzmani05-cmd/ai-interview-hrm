@@ -1,15 +1,26 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class RoundStatusOut(BaseModel):
+    round: str
+    label: str
+    status: str
 
 
 class InstructionsOut(BaseModel):
     candidate_name: str
     job_role: str
-    total_questions: int
-    duration_minutes: int
-    total_marks: int
-    passing_marks: int
-    already_attempted: bool
-    attempt_status: str | None = None
+    overall_status: str
+    rounds: list[RoundStatusOut]
+    # The round to take now; all None once the process has finished.
+    round: str | None = None
+    round_label: str | None = None
+    total_questions: int | None = None
+    duration_minutes: int | None = None
+    passing_marks: int | None = None
+    min_wpm: int | None = None
+    min_accuracy: int | None = None
+    in_progress: bool = False
 
 
 class QuestionOut(BaseModel):
@@ -23,9 +34,15 @@ class QuestionOut(BaseModel):
 
 class StartAssessmentOut(BaseModel):
     attempt_id: str
-    server_start_time: str
-    duration_seconds: int
+    round: str
+    round_label: str
+    end_time: str
+    violation_count: int
     questions: list[QuestionOut]
+    # Typewriting round only: the text to copy and the id its typed text is saved under.
+    passage: str | None = None
+    passage_id: str | None = None
+    saved_answers: dict[str, str] = {}
 
 
 class AssessmentStatusOut(BaseModel):
@@ -41,7 +58,7 @@ class AssessmentStatusOut(BaseModel):
 class SaveAnswerIn(BaseModel):
     attempt_id: str
     question_id: str
-    selected_answer: str
+    selected_answer: str = Field(max_length=6000)
 
 
 class ViolationIn(BaseModel):
@@ -58,3 +75,4 @@ class ViolationOut(BaseModel):
 
 class SubmitAssessmentIn(BaseModel):
     attempt_id: str
+    typed_text: str | None = Field(default=None, max_length=6000)

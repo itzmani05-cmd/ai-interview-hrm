@@ -10,8 +10,10 @@ import logging
 import resend
 
 from app.config import get_settings
+from app.data.rounds import ROUND_LABELS
 from app.database import get_db
 from app.security import new_id, utcnow
+from app.services.job_rules import enabled_rounds, get_round_rules
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -100,21 +102,41 @@ async def _send(candidate_id: str, email_type: str, recipient: str, subject: str
     return log_entry["delivery_status"] == "SENT"
 
 
-async def send_shortlisted_email(candidate: dict) -> bool:
-    body = f"""
+async def send_shortlisted_email(candidate: dict, screened: bool = True) -> bool:
+    rules = await get_round_rules(candidate["job_role"])
+    names = enabled_rounds(rules)
+
+    def line(name: str) -> str:
+        r = rules[name]
+        if name == "typing":
+            return f"{r['duration_minutes']} minutes, at least {r['min_wpm']} WPM with {r['min_accuracy']}% accuracy"
+        return f"{r['questions']} questions, {r['duration_minutes']} minutes, pass mark {r['pass_marks']}"
+
+    rows = "".join(
+        f'<tr><td style="padding:6px 0;color:#5a6472;">{ROUND_LABELS[name]}</td>'
+        f'<td style="padding:6px 0;font-weight:600;">{line(name)}</td></tr>'
+        for name in names
+    )
+    stages = (
+        "There is one round."
+        if len(names) == 1
+        else f"There are {len(names)} rounds, taken in this order. You need to pass each one to continue."
+    )
+    opening = f"""
     <p>Dear {candidate['full_name']},</p>
     <p><strong>Congratulations!</strong></p>
     <p>We are pleased to inform you that your application for the position of
     <strong>{candidate['job_role']}</strong> has been shortlisted in
     <strong>Round 1 &ndash; AI Resume Screening</strong>.</p>
-    <p>You are now eligible to participate in <strong>Round 2 &ndash; Online Assessment</strong>.</p>
-    <table style="width:100%;margin:16px 0;border-collapse:collapse;">
-      <tr><td style="padding:6px 0;color:#5a6472;">Position</td><td style="padding:6px 0;font-weight:600;">{candidate['job_role']}</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Total Questions</td><td style="padding:6px 0;font-weight:600;">40</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Duration</td><td style="padding:6px 0;font-weight:600;">45 Minutes</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Total Marks</td><td style="padding:6px 0;font-weight:600;">40</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Passing Marks</td><td style="padding:6px 0;font-weight:600;">33</td></tr>
-    </table>
+"""
+    if not screened:
+        opening = f"""
+    <p>Dear {candidate['full_name']},</p>
+    <p>We have received your application for the position of
+    <strong>{candidate['job_role']}</strong>. You can take the assessment now.</p>
+"""
+    body = f"""{opening}    <p>You are now eligible for the next stage. {stages}</p>
+    <table style="width:100%;margin:16px 0;border-collapse:collapse;">{rows}</table>
     <p>Please use your registered email address and Date of Birth to access the assessment portal.
     Further instructions will be available after login.</p>
     <p>Best wishes!</p>
@@ -124,7 +146,9 @@ async def send_shortlisted_email(candidate: dict) -> bool:
         candidate["candidate_id"],
         "SHORTLISTED",
         candidate["email"],
-        "BIGWIGS WORKOS – Congratulations! You Are Shortlisted for Round 2",
+        "BIGWIGS WORKOS – Congratulations! You Are Shortlisted"
+        if screened
+        else "BIGWIGS WORKOS – Your Assessment Is Ready",
         _wrap(body),
     )
 
@@ -149,32 +173,38 @@ async def send_not_shortlisted_email(candidate: dict) -> bool:
     )
 
 
-def _result_body(candidate: dict, result: dict) -> str:
+def _score_text(result: dict) -> str:
+    if result.get("round") == "typing":
+        return f"{result['words_per_minute']} WPM, {result['accuracy']}% accuracy"
+    return f"{result['obtained_marks']}/{result['total_marks']}"
+
+
+def _result_body(candidate: dict, progress: dict, results: list[dict]) -> str:
+    latest = {r.get("round"): r for r in results}
+    rows = "".join(
+        f'<tr><td style="padding:6px 0;color:#5a6472;">{r["label"]}</td>'
+        f'<td style="padding:6px 0;font-weight:600;">{_score_text(latest[r["round"]])} &ndash; {r["status"]}</td></tr>'
+        for r in progress["rounds"]
+        if r["round"] in latest
+    )
     return f"""
     <p>Dear {candidate['full_name']},</p>
-    <p>Thank you for participating in the BIGWIGS WORKOS Online Assessment.</p>
-    <p>Your assessment has been successfully evaluated.</p>
-    <table style="width:100%;margin:16px 0;border-collapse:collapse;">
-      <tr><td style="padding:6px 0;color:#5a6472;">Candidate Name</td><td style="padding:6px 0;font-weight:600;">{candidate['full_name']}</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Applied Role</td><td style="padding:6px 0;font-weight:600;">{candidate['job_role']}</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Total Questions</td><td style="padding:6px 0;font-weight:600;">40</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Marks Obtained</td><td style="padding:6px 0;font-weight:600;">{result['obtained_marks']}/40</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Passing Marks</td><td style="padding:6px 0;font-weight:600;">33/40</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Percentage</td><td style="padding:6px 0;font-weight:600;">{result['percentage']}%</td></tr>
-      <tr><td style="padding:6px 0;color:#5a6472;">Result</td><td style="padding:6px 0;font-weight:700;">{result['final_status']}</td></tr>
+    <p>Thank you for taking the BIGWIGS WORKOS assessment for the position of
+    <strong>{candidate['job_role']}</strong>.</p>
+    <table style="width:100%;margin:16px 0;border-collapse:collapse;">{rows}
+      <tr><td style="padding:6px 0;color:#5a6472;">Overall result</td><td style="padding:6px 0;font-weight:700;">{progress['overall_status']}</td></tr>
     </table>
-    <p>Your assessment result has been recorded successfully. Further recruitment updates,
-    if applicable, will be communicated through your registered email address.</p>
+    <p>Further recruitment updates, if applicable, will be communicated through your registered
+    email address.</p>
     <p>Regards,<br/>BIGWIGS WORKOS<br/>Recruitment Team</p>
     """
 
 
-async def send_result_email(candidate: dict, result: dict) -> bool:
-    email_type = f"RESULT_{result['final_status']}"
+async def send_result_email(candidate: dict, progress: dict, results: list[dict]) -> bool:
     return await _send(
         candidate["candidate_id"],
-        email_type,
+        f"RESULT_{progress['overall_status']}",
         candidate["email"],
-        "BIGWIGS WORKOS – Round 2 Assessment Result",
-        _wrap(_result_body(candidate, result)),
+        "BIGWIGS WORKOS – Assessment Result",
+        _wrap(_result_body(candidate, progress, results)),
     )

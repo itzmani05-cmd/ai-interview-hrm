@@ -1,36 +1,375 @@
-@import "tailwindcss";
+/* Copied from the HRM (client/src/index.css and shared/components/ui). Keep in step with it. */
+@import 'tailwindcss';
 
 @theme {
-  --color-navy-950: #0a1628;
-  --color-navy-900: #0b1f3a;
-  --color-navy-800: #112a4f;
-  --color-navy-700: #163a66;
-  --color-brand-600: #1d4ed8;
-  --color-brand-500: #2563eb;
-  --color-brand-400: #3b82f6;
+  /* Typography families: Plus Jakarta Sans (UI and headings), Roboto Mono (IDs, amounts, codes). */
   --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, 'Segoe UI', sans-serif;
   --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  /*
+   * Colours. Every value below points at the palette variables (--bg-*, --text-*, --accent*,
+   * --success-* ...) defined for the light and dark themes in theme.css. Nothing else in the app
+   * hard-codes a colour.
+   */
+  --color-surface: var(--bg-surface);
+  --color-surface-dim: var(--bg-muted);
+  --color-surface-bright: var(--bg-surface);
+  --color-surface-container-lowest: var(--bg-surface);
+  --color-surface-container-low: var(--bg-subtle);
+  --color-surface-container: var(--bg-muted);
+  --color-surface-container-high: var(--neutral-bg);
+  --color-surface-container-highest: var(--border);
+  --color-surface-variant: var(--bg-muted);
+  --color-surface-tint: var(--accent);
+
+  --color-on-surface: var(--text);
+  --color-on-surface-variant: var(--text-3);
+  --color-inverse-surface: var(--text);
+  --color-inverse-on-surface: var(--bg-surface);
+
+  --color-outline: var(--text-disabled);
+  --color-outline-variant: var(--border);
+
+  --color-primary: var(--accent);
+  --color-on-primary: var(--on-accent);
+  --color-primary-container: var(--accent-hover);
+  --color-on-primary-container: var(--on-accent);
+  --color-primary-fixed: var(--accent-tint);
+  --color-primary-fixed-dim: var(--accent-border);
+  --color-inverse-primary: var(--accent-border);
+
+  --color-secondary: var(--text-3);
+  --color-on-secondary: var(--on-accent);
+  --color-secondary-container: var(--text-3);
+  --color-on-secondary-container: var(--on-accent);
+  --color-secondary-fixed: var(--accent-tint);
+  --color-secondary-fixed-dim: var(--accent-border);
+
+  --color-tertiary: var(--warning-dot);
+  --color-on-tertiary: var(--text);
+  --color-tertiary-container: var(--warning-dot);
+  --color-on-tertiary-container: var(--text);
+  --color-tertiary-fixed: var(--bg-subtle);
+  --color-tertiary-fixed-dim: var(--warning-bg);
+  --color-error: var(--danger-dot);
+  --color-on-error: var(--on-accent);
+  --color-error-container: var(--danger-bg);
+  --color-on-error-container: var(--danger-fg);
+
+  --color-background: var(--bg-page);
+  --color-on-background: var(--text);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-border-base: var(--border);
+  --color-page: var(--bg-page);
+
+  /* Status fills: dots, bars, icons, tinted backgrounds (bg-success/10). */
+  --color-success: var(--success-dot);
+  --color-warning: var(--warning-dot);
+  --color-danger: var(--danger-dot);
+  --color-info: var(--info-dot);
+
+  /* Status TEXT, on white and on the tinted backgrounds below. */
+  --color-success-text: var(--success-fg);
+  --color-warning-text: var(--warning-fg);
+  --color-danger-text: var(--danger-fg);
+  --color-info-text: var(--info-fg);
+
+  /* The palette's own names, for new code: bg-accent, bg-accent-tint, text-ink-muted, bg-success-bg, text-success-fg ... */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-2: var(--accent-tint-2);
+  --color-accent-on-tint: var(--accent-on-tint);
+  --color-accent-border: var(--accent-border);
+  --color-on-accent: var(--on-accent);
+  --color-panel: var(--bg-panel);
+  --color-hover: var(--bg-hover);
+  --color-muted: var(--bg-muted);
+  --color-subtle: var(--bg-subtle);
+  --color-border-soft: var(--border-soft);
+  --color-border-row: var(--border-row);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-disabled: var(--text-disabled);
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-success-dot: var(--success-dot);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-dot: var(--warning-dot);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-dot: var(--danger-dot);
+  --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
+  --color-info-dot: var(--info-dot);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-dot: var(--neutral-dot);
+  --color-badge: var(--badge);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-track: var(--chart-track);
+
+  /* App chrome: the navy sidebar (see .app-sidebar in theme.css) and the white header. */
+  --color-sidebar: var(--bg-surface);
+  --color-sidebar-border: var(--border-soft);
+  --color-sidebar-text: var(--text-3);
+  --color-sidebar-text-strong: var(--text);
+  --color-sidebar-muted: var(--text-muted);
+  --color-sidebar-hover: var(--bg-muted);
+  --color-sidebar-active: var(--accent-tint);
+  --color-sidebar-accent: var(--accent);
+  --color-header: var(--bg-surface);
+
+  /* Modal / drawer / mobile-nav backdrop. */
+  --color-scrim: var(--scrim);
+
+  --skeleton-base: var(--neutral-bg);
+  --skeleton-shine: var(--skeleton-glint);
+
+  /* Typography scale */
+  --text-page-title: 24px;
+  --text-page-title--line-height: 32px;
+  --text-page-title--font-weight: 700;
+  --text-page-title--letter-spacing: -0.02em;
+
+  --text-page-title-mobile: 24px;
+  --text-page-title-mobile--line-height: 32px;
+  --text-page-title-mobile--font-weight: 700;
+
+  --text-section-heading: 18px;
+  --text-section-heading--line-height: 26px;
+  --text-section-heading--font-weight: 600;
+  --text-section-heading--letter-spacing: -0.01em;
+
+  --text-card-heading: 15px;
+  --text-card-heading--line-height: 22px;
+  --text-card-heading--font-weight: 600;
+
+  --text-metric: 26px;
+  --text-metric--line-height: 32px;
+  --text-metric--font-weight: 700;
+  --text-metric--letter-spacing: -0.01em;
+
+  --text-body-semibold: 14px;
+  --text-body-semibold--line-height: 20px;
+  --text-body-semibold--font-weight: 600;
+
+  /* Named "caption" (not "secondary") to avoid colliding with --color-secondary,
+     which would otherwise fight the same generated `text-secondary` class. */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 400;
+
+  --text-label-caps: 11px;
+  --text-label-caps--line-height: 12px;
+  --text-label-caps--font-weight: 600;
+  --text-label-caps--letter-spacing: 0.05em;
+
+  /* Shape. Three semantic radii, everything else is an alias of one of them:
+       control  4px  buttons, inputs, selects, icon buttons, menus, small chips
+       surface  8px  cards, tiles, modals, panels, popovers
+       bubble  16px  chat messages only
+     rounded-full is for pills, avatars, dots and progress bars. Drawers are
+     edge-attached and have no radius. Prefer rounded-control / rounded-surface
+     in new code; the aliases below keep existing rounded / -md / -lg / -xl
+     classes on the same scale (plain `rounded` used to be 2px, an outlier). */
+  --radius-control: 0.5rem;
+  --radius-surface: 0.875rem;
+  --radius-bubble: 1rem;
+  --radius: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-surface);
+  --radius-2xl: var(--radius-bubble);
+
+  /* Elevation. Cards (shadow-sm) are mostly a hairline border with a whisper of
+     shadow; menus, modals and drawers (shadow-lg / shadow-xl) float above. */
+  --shadow-sm: 0 1px 2px rgba(15, 26, 60, 0.05);
+  --shadow-md: 0 12px 32px rgba(11, 27, 74, 0.12);
+  --shadow-lg: 0 12px 32px rgba(11, 27, 74, 0.12);
+  --shadow-xl: 0 16px 40px rgba(11, 27, 74, 0.18);
+
+  /* Layout */
+  --spacing-base: 4px;
+  --spacing-gutter: 24px;
+  --spacing-margin-page: 36px;
+  --spacing-sidebar-expanded: 240px;
+  --spacing-workspace-panel: 260px;
+  --spacing-container-max: 1440px;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  background-color: #f7f9fc;
-  color: #101828;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+:root {
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bg-page);
+  /*
+   * 1vh as seen *inside* the zoomed page (see `html { zoom }` below). Plain vh
+   * resolves against the unzoomed viewport, so anything sized with it renders
+   * 15% short; use calc(var(--app-vh) * N) instead of Nvh.
+   */
+  --app-vh: 1vh;
+  --app-vw: 1vw;
+  /* The site-wide page zoom (see `html { zoom }` below). Canvas widgets that map mouse
+     coordinates to their own content, like the spreadsheet canvas, cancel it with calc(1 / var(--app-zoom)). */
+  --app-zoom: 1;
 }
 
 * {
   box-sizing: border-box;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/*
+ * height: 100% (not svh/vh) top-to-bottom so the layout keeps filling the
+ * viewport under the site-wide zoom below — vh/svh always resolve against
+ * the real, unzoomed viewport, so a zoomed descendant sized with them
+ * renders shorter than the screen and leaves a blank gap at the bottom.
+ */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  zoom: 1;
+}
+
+/*
+ * The 85% page zoom keeps the dense desktop layout. On phones it would shrink
+ * body text to ~12px, so below the md breakpoint the page renders at 100% and
+ * the viewport helper units go back to plain vw/vh.
+ */
+@media (max-width: 767px) {
+  html {
+    zoom: 1;
+  }
+
+  :root {
+    --app-vh: 1vh;
+    --app-vw: 1vw;
+    --app-zoom: 1;
+  }
+
+  /* 16px controls stop iOS Safari zooming the page when a field is focused. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tighter, bolder headings; aligned digits in tables so figures line up. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 32px;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+  }
+  h3,
+  h4 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+
+  /* Form controls inherit the UI font instead of browser defaults. */
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
+    font-family: inherit;
+  }
+
+  button {
+    font-weight: 600;
+  }
+  label {
+    font-weight: 500;
+  }
+
+  table {
+    font-size: 13px;
+  }
+
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+@layer base {
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* The portal reads larger than the HRM: candidates read instructions and questions, not dense tables. */
+@theme {
+  --text-xs: 14px;
+  --text-sm: 16px;
+  --text-base: 18px;
+}
+
+.app-footer {
+  font-size: 14px;
 }

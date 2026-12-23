@@ -23,48 +23,34 @@ from app.seed import seed_job_roles, seed_question_banks
 
 settings = get_settings()
 
-DATA_ENTRY = "Data Entry Agent"
-ANNOTATION = "Annotation Operator"
-SUPPORT = "Customer Support Executive"
+BILLING = "Medical Billing"
+ANNOTATION = "Data Annotation"
 
 # name, job, screening score (None = not screened), status, assessment outcome, days ago
 PEOPLE = [
-    ("Aarav Mehta", DATA_ENTRY, 86, "SHORTLISTED", ("PASSED", 37), 2),
+    ("Aarav Mehta", BILLING, 86, "SHORTLISTED", ("PASSED", 37), 2),
     ("Priya Nair", ANNOTATION, 78, "SHORTLISTED", ("PASSED", 34), 3),
-    ("Rohan Das", DATA_ENTRY, 41, "NOT_SHORTLISTED", None, 3),
+    ("Rohan Das", BILLING, 41, "NOT_SHORTLISTED", None, 3),
     ("Sneha Iyer", ANNOTATION, 69, "SHORTLISTED", ("FAILED", 26), 5),
-    ("Karthik Raman", DATA_ENTRY, 72, "SHORTLISTED", ("DISQUALIFIED", 18), 6),
+    ("Karthik Raman", BILLING, 72, "SHORTLISTED", ("DISQUALIFIED", 18), 6),
     ("Divya Menon", ANNOTATION, 81, "SHORTLISTED", None, 1),
-    ("Imran Khan", DATA_ENTRY, 38, "NOT_SHORTLISTED", None, 7),
-    ("Lakshmi Subramanian", DATA_ENTRY, None, "PROCESSING_FAILED", None, 4),
+    ("Imran Khan", BILLING, 38, "NOT_SHORTLISTED", None, 7),
+    ("Lakshmi Subramanian", BILLING, None, "PROCESSING_FAILED", None, 4),
     ("Vikram Rao", ANNOTATION, 90, "SHORTLISTED", ("PASSED", 39), 9),
-    ("Ananya Roy", DATA_ENTRY, 55, "NOT_SHORTLISTED", None, 10),
+    ("Ananya Roy", BILLING, 55, "NOT_SHORTLISTED", None, 10),
     ("Suresh Kumar", ANNOTATION, 64, "SHORTLISTED", ("INCOMPLETE", 12), 11),
-    ("Meera Pillai", DATA_ENTRY, 77, "SHORTLISTED", ("PASSED", 35), 13),
-    ("Arjun Nambiar", SUPPORT, 71, "SHORTLISTED", None, 0),
-    ("Fatima Sheikh", SUPPORT, None, "PENDING_SCREENING", None, 0),
+    ("Meera Pillai", BILLING, 77, "SHORTLISTED", ("PASSED", 35), 13),
+    ("Arjun Nambiar", BILLING, 71, "SHORTLISTED", None, 0),
+    ("Fatima Sheikh", BILLING, None, "PENDING_SCREENING", None, 0),
     ("Rahul Verma", ANNOTATION, 47, "NOT_SHORTLISTED", None, 15),
-    ("Deepa Krishnan", DATA_ENTRY, 83, "SHORTLISTED", ("FAILED", 30), 18),
-    ("Naveen Prakash", SUPPORT, 58, "NOT_SHORTLISTED", None, 8),
+    ("Deepa Krishnan", BILLING, 83, "SHORTLISTED", ("FAILED", 30), 18),
+    ("Naveen Prakash", BILLING, 58, "NOT_SHORTLISTED", None, 8),
     ("Tanvi Joshi", ANNOTATION, 74, "SHORTLISTED", ("PASSED", 33), 21),
 ]
 
 SKILLS = {
-    DATA_ENTRY: ["Data Entry", "MS Excel", "MS Word", "Typing Skills", "Data Validation", "Attention to Detail"],
+    BILLING: ["Medical Billing", "Claims Processing", "Denial Management", "Insurance Verification", "Payment Posting", "Attention to Detail"],
     ANNOTATION: ["Image Annotation", "Data Labeling", "Bounding Boxes", "Object Detection", "Attention to Detail"],
-    SUPPORT: ["Communication", "CRM", "Customer Handling", "Email Support", "Problem Solving"],
-}
-
-SUPPORT_ROLE = {
-    "role_id": "customer-support-executive",
-    "role_name": SUPPORT,
-    "description": "Handles customer queries over phone and email and resolves them within the agreed turnaround.",
-    "required_keywords": ["Customer Support", "CRM", "Communication", "Email Support"],
-    "required_skills": SKILLS[SUPPORT],
-    "qualification_requirements": "Any graduate. 0-2 years of customer support experience preferred.",
-    "assessment_topics": ["English communication", "Customer handling", "Basic computer knowledge"],
-    "screening_threshold": 60,
-    "active": True,
 }
 
 
@@ -124,13 +110,11 @@ async def main(remove: bool, allow_remote: bool) -> None:
 
     await seed_job_roles(db)
     await seed_question_banks(db)
-    if not await db.job_roles.find_one({"role_id": SUPPORT_ROLE["role_id"]}):
-        await db.job_roles.insert_one(SUPPORT_ROLE)
 
     random.seed(7)
     now = utcnow()
     os.makedirs(settings.resume_storage_path, exist_ok=True)
-    thresholds = {DATA_ENTRY: 60, ANNOTATION: 60, SUPPORT: 60}
+    thresholds = {BILLING: 60, ANNOTATION: 60}
 
     for n, (name, job, score, status, assessment, days) in enumerate(PEOPLE, start=1):
         cid = f"DEMO-{n:03d}"

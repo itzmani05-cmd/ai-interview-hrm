@@ -45,3 +45,8 @@ def test_invalid_phone_rejected():
 def test_blank_name_rejected():
     with pytest.raises(ValidationError):
         ApplicationCreate(**_valid_payload(full_name="   "))
+
+
+def test_underage_dob_rejected():
+    with pytest.raises(ValidationError):
+        ApplicationCreate(**_valid_payload(dob=date.today() - timedelta(days=365 * 17)))

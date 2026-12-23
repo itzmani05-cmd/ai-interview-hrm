@@ -7,54 +7,8 @@ source of truth for screening criteria and assessment topics.
 
 JOB_ROLES = [
     {
-        "role_id": "data-entry-agent",
-        "role_name": "Data Entry Agent",
-        "description": (
-            "Responsible for entering, processing, verifying and maintaining "
-            "accurate digital records."
-        ),
-        "required_keywords": [
-            "Data Entry",
-            "Typing Skills",
-            "MS Excel",
-            "MS Word",
-            "Data Processing",
-            "Data Management",
-            "Documentation",
-            "Data Validation",
-            "Accuracy",
-            "Attention to Detail",
-            "Basic Computer Knowledge",
-            "Spreadsheet Management",
-        ],
-        "required_skills": [
-            "Data Entry",
-            "MS Excel",
-            "MS Word",
-            "Typing Skills",
-            "Data Validation",
-            "Attention to Detail",
-        ],
-        "qualification_requirements": (
-            "Minimum higher-secondary education (12th pass) or equivalent; "
-            "any graduate/diploma is an added advantage. No specific degree is mandatory."
-        ),
-        "assessment_topics": [
-            "Typing accuracy",
-            "Data entry accuracy",
-            "MS Excel",
-            "MS Word",
-            "Basic computer knowledge",
-            "Data validation",
-            "Attention to detail",
-            "Data processing",
-        ],
-        "screening_threshold": 60,
-        "active": True,
-    },
-    {
-        "role_id": "annotation-operator",
-        "role_name": "Annotation Operator",
+        "role_id": "data-annotation",
+        "role_name": "Data Annotation",
         "description": (
             "Responsible for image annotation, data labeling, object identification "
             "and classification for AI and machine learning datasets."
@@ -94,6 +48,53 @@ JOB_ROLES = [
             "Annotation accuracy",
             "Attention to detail",
             "Dataset understanding",
+        ],
+        "screening_threshold": 60,
+        "active": True,
+    },
+    {
+        "role_id": "medical-billing",
+        "role_name": "Medical Billing",
+        "description": (
+            "Responsible for preparing and submitting healthcare insurance claims, "
+            "posting payments, and following up on denied or unpaid claims."
+        ),
+        "required_keywords": [
+            "Medical Billing",
+            "Medical Coding",
+            "Claims Processing",
+            "Revenue Cycle Management",
+            "ICD-10",
+            "CPT",
+            "HCPCS",
+            "Denial Management",
+            "AR Follow-up",
+            "Payment Posting",
+            "Insurance Verification",
+            "HIPAA",
+        ],
+        "required_skills": [
+            "Medical Billing",
+            "Claims Processing",
+            "Denial Management",
+            "Insurance Verification",
+            "Payment Posting",
+            "Attention to Detail",
+        ],
+        "qualification_requirements": (
+            "Minimum higher-secondary education (12th pass) or equivalent; "
+            "a graduate degree, life-science background or medical billing "
+            "certification is an added advantage."
+        ),
+        "assessment_topics": [
+            "Revenue cycle",
+            "Medical coding basics",
+            "Claims submission",
+            "Insurance and eligibility",
+            "Payment posting",
+            "Denial management",
+            "Accounts receivable",
+            "HIPAA and compliance",
         ],
         "screening_threshold": 60,
         "active": True,

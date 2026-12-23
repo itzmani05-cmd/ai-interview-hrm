@@ -1,14 +1,17 @@
+import { buttonClass } from '../components/ui'
+import axios from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import client, { getApiErrorMessage } from '../api/client'
+import Brand from '../components/Brand'
 import QuestionNav from '../components/QuestionNav'
 import ViolationModal from '../components/ViolationModal'
 import { useCountdown } from '../hooks/useCountdown'
 import { requestFullscreen, useViolationMonitor } from '../hooks/useViolationMonitor'
 import { getCandidateId, isLoggedIn } from '../lib/session'
-import type { QuestionOut, ViolationOut } from '../types'
+import TypingTest from '../components/TypingTest'
+import type { QuestionOut, StartAssessmentOut, ViolationOut } from '../types'
 
-const ATTEMPT_STORAGE_KEY = 'bigwigs_attempt_id'
 const MAX_VIOLATIONS = 2
 
 export default function AssessmentPage() {
@@ -28,15 +31,23 @@ export default function AssessmentPage() {
   const [activeViolation, setActiveViolation] = useState<ViolationOut | null>(null)
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [roundLabel, setRoundLabel] = useState('')
+  const [typing, setTyping] = useState<{ id: string; passage: string } | null>(null)
+  const [typedText, setTypedText] = useState('')
+  const typedRef = useRef('')
+  const submittingRef = useRef(false)
+  const bootedRef = useRef(false)
 
   const isActive = attemptStatus === 'IN_PROGRESS' && !activeViolation
 
-  // --- Boot: resume an in-progress attempt, or start a fresh one ---
+  // --- Boot: the server starts the next round, or resumes the one under way ---
   useEffect(() => {
     if (!isLoggedIn()) {
       navigate('/login')
       return
     }
+    if (bootedRef.current) return
+    bootedRef.current = true
 
     const boot = async () => {
       try {
@@ -46,31 +57,17 @@ export default function AssessmentPage() {
         // exit-fullscreen violation check simply won't have anything to detect.
       }
 
-      const existingAttemptId = sessionStorage.getItem(ATTEMPT_STORAGE_KEY)
       try {
-        if (existingAttemptId) {
-          const [questionsRes, statusRes] = await Promise.all([
-            client.get(`/api/assessment/questions`, { params: { attempt_id: existingAttemptId } }),
-            client.get(`/api/assessment/status`, { params: { attempt_id: existingAttemptId } }),
-          ])
-          setAttemptId(existingAttemptId)
-          setQuestions(questionsRes.data.questions)
-          setEndTimeIso(statusRes.data.end_time)
-          setAttemptStatus(statusRes.data.attempt_status)
-          const answeredMap: Record<string, string> = {}
-          statusRes.data.answered_question_ids.forEach((qid: string) => {
-            answeredMap[qid] = answeredMap[qid] ?? '__answered__'
-          })
-          setAnswers(answeredMap)
-        } else {
-          const res = await client.post('/api/assessment/start')
-          sessionStorage.setItem(ATTEMPT_STORAGE_KEY, res.data.attempt_id)
-          setAttemptId(res.data.attempt_id)
-          setQuestions(res.data.questions)
-          const end = new Date(
-            new Date(res.data.server_start_time).getTime() + res.data.duration_seconds * 1000,
-          ).toISOString()
-          setEndTimeIso(end)
+        const { data } = await client.post<StartAssessmentOut>('/api/assessment/start')
+        setAttemptId(data.attempt_id)
+        setRoundLabel(data.round_label)
+        setQuestions(data.questions)
+        setEndTimeIso(data.end_time)
+        setAnswers(data.saved_answers)
+        if (data.passage && data.passage_id) {
+          setTyping({ id: data.passage_id, passage: data.passage })
+          typedRef.current = data.saved_answers[data.passage_id] ?? ''
+          setTypedText(typedRef.current)
         }
       } catch (err) {
         setError(getApiErrorMessage(err, 'Could not start the assessment. Please contact support.'))
@@ -82,6 +79,25 @@ export default function AssessmentPage() {
     boot()
   }, [navigate])
 
+  // Typed text is autosaved so a refresh or a dropped connection keeps it.
+  useEffect(() => {
+    if (!attemptId || !typing || !isActive) return
+    let saved = typedRef.current
+    const interval = setInterval(() => {
+      const text = typedRef.current
+      if (text === saved || submittingRef.current) return
+      client
+        .post('/api/assessment/save-answer', { attempt_id: attemptId, question_id: typing.id, selected_answer: text })
+        .then(() => {
+          saved = text
+        })
+        .catch(() => {
+          /* retried on the next tick; the final text is also sent on submit */
+        })
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [attemptId, typing, isActive])
+
   // --- Periodic server resync (authoritative timer + violation state) ---
   useEffect(() => {
     if (!attemptId || !isActive) return
@@ -91,7 +107,7 @@ export default function AssessmentPage() {
         .then((res) => {
           setEndTimeIso(res.data.end_time)
           setAttemptStatus(res.data.attempt_status)
-          if (res.data.attempt_status !== 'IN_PROGRESS') {
+          if (res.data.attempt_status !== 'IN_PROGRESS' && !submittingRef.current) {
             finalizeAndRedirect()
           }
         })
@@ -104,15 +120,33 @@ export default function AssessmentPage() {
   }, [attemptId, isActive])
 
   const finalizeAndRedirect = useCallback(() => {
-    sessionStorage.removeItem(ATTEMPT_STORAGE_KEY)
     const candidateId = getCandidateId()
     navigate(candidateId ? `/result` : '/login')
   }, [navigate])
 
+  const submitRound = useCallback(async () => {
+    if (!attemptId || submittingRef.current) return
+    submittingRef.current = true
+    setSubmitting(true)
+    try {
+      await client.post('/api/assessment/submit', {
+        attempt_id: attemptId,
+        typed_text: typing ? typedRef.current : null,
+      })
+      finalizeAndRedirect()
+    } catch (err) {
+      // 409: the server already closed this round, so just show the result.
+      if (axios.isAxiosError(err) && err.response?.status === 409) finalizeAndRedirect()
+      else setError(getApiErrorMessage(err, 'Could not submit the assessment. Please try again.'))
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
+    }
+  }, [attemptId, typing, finalizeAndRedirect])
+
   const handleExpire = useCallback(() => {
-    setAttemptStatus('COMPLETED')
-    finalizeAndRedirect()
-  }, [finalizeAndRedirect])
+    void submitRound()
+  }, [submitRound])
 
   const { formatted, secondsRemaining } = useCountdown(endTimeIso, handleExpire)
 
@@ -146,22 +180,9 @@ export default function AssessmentPage() {
       })
   }
 
-  const handleSubmit = async () => {
-    if (!attemptId) return
-    setSubmitting(true)
-    try {
-      await client.post('/api/assessment/submit', { attempt_id: attemptId })
-      finalizeAndRedirect()
-    } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not submit the assessment. Please try again.'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-navy-950 text-white">
+      <div className="app-panel flex min-h-full items-center justify-center text-on-surface">
         <p className="text-sm">Preparing your assessment...</p>
       </div>
     )
@@ -169,8 +190,8 @@ export default function AssessmentPage() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-        <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</p>
+      <div className="app-panel flex min-h-full items-center justify-center p-6">
+        <p className="rounded-lg bg-danger-bg p-4 text-sm text-danger-text">{error}</p>
       </div>
     )
   }
@@ -180,31 +201,41 @@ export default function AssessmentPage() {
   const unansweredCount = questions.length - answeredCount
 
   return (
-    <div ref={containerRef} className="flex min-h-screen flex-col bg-slate-100">
+    <div ref={containerRef} className="app-panel flex min-h-full flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between border-b border-slate-200 bg-navy-900 px-6 py-3 text-white">
-        <div>
-          <p className="text-sm font-bold">BIGWIGS WORKOS</p>
-          <p className="text-xs text-slate-300">Online Assessment</p>
+      <header className="app-header flex items-center justify-between border-b border-border-base bg-surface px-6 py-3">
+        <div className="flex items-center gap-4">
+          <Brand fullLogo />
+          <p className="text-sm font-semibold text-on-surface-variant">{roundLabel} round</p>
         </div>
         <div
           className={`rounded-lg px-4 py-1.5 text-sm font-mono font-bold ${
-            secondsRemaining < 300 ? 'bg-red-600' : 'bg-white/10'
+            secondsRemaining < 300 ? 'bg-danger-bg text-danger-text' : 'bg-primary/10 text-primary'
           }`}
         >
           {formatted}
         </div>
       </header>
 
+      {typing ? (
+        <TypingTest
+          passage={typing.passage}
+          value={typedText}
+          onChange={(text) => {
+            typedRef.current = text
+            setTypedText(text)
+          }}
+        />
+      ) : (
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-5 py-6 sm:flex-row">
         {/* Main question area */}
-        <main className="flex-1 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <main className="flex-1 rounded-xl border border-border-base bg-surface-container-lowest p-6 shadow-sm">
           {current && (
             <>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                 Question {currentIndex + 1} of {questions.length}
               </p>
-              <h2 className="mt-3 text-base font-semibold text-navy-900">{current.question}</h2>
+              <h2 className="mt-3 text-base font-semibold text-on-surface">{current.question}</h2>
 
               <div className="mt-5 space-y-3">
                 {current.options.map((option) => {
@@ -215,8 +246,8 @@ export default function AssessmentPage() {
                       onClick={() => handleSelectAnswer(current.question_id, option)}
                       className={`w-full rounded-lg border px-4 py-3 text-left text-sm transition ${
                         selected
-                          ? 'border-brand-500 bg-brand-500/10 font-medium text-brand-700'
-                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-primary bg-primary/10 font-medium text-primary'
+                          : 'border-border-base hover:border-border-base hover:bg-surface-container-low'
                       }`}
                     >
                       {option}
@@ -229,14 +260,14 @@ export default function AssessmentPage() {
                 <button
                   onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
                   disabled={currentIndex === 0}
-                  className="rounded-full border border-slate-300 px-5 py-2 text-sm font-medium text-slate-600 disabled:opacity-40"
+                  className="rounded-[10px] border border-border-base px-5 py-2 text-sm font-medium text-on-surface-variant disabled:opacity-40"
                 >
                   Previous
                 </button>
                 <button
                   onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
                   disabled={currentIndex === questions.length - 1}
-                  className="rounded-full bg-navy-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-40"
+                  className={`${buttonClass('primary')}`}
                 >
                   Next
                 </button>
@@ -256,37 +287,44 @@ export default function AssessmentPage() {
           />
         </aside>
       </div>
+      )}
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white px-6 py-4 text-center">
+      <footer className="border-t border-border-base bg-surface-container-lowest px-6 py-4 text-center">
         <button
           onClick={() => setShowSubmitConfirm(true)}
-          className="rounded-full bg-red-600 px-8 py-2.5 text-sm font-bold text-white transition hover:bg-red-700"
+          className={`${buttonClass('danger')}`}
         >
-          Submit Assessment
+          Submit {roundLabel}
         </button>
       </footer>
 
       {/* Submit confirmation */}
       {showSubmitConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
-            <h3 className="text-base font-bold text-navy-900">Submit Assessment?</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              You have <strong>{unansweredCount}</strong> unanswered question
-              {unansweredCount === 1 ? '' : 's'}. Once submitted, you cannot make further changes.
+          <div className="w-full max-w-sm rounded-surface bg-surface-container-lowest p-6 text-center shadow-2xl">
+            <h3 className="text-base font-bold text-on-surface">Submit this round?</h3>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              {typing ? (
+                'Speed is measured over the full time unless you finish the passage.'
+              ) : (
+                <>
+                  You have <strong>{unansweredCount}</strong> unanswered question{unansweredCount === 1 ? '' : 's'}.
+                </>
+              )}{' '}
+              Once submitted, you cannot make further changes.
             </p>
             <div className="mt-5 flex gap-3">
               <button
                 onClick={() => setShowSubmitConfirm(false)}
-                className="flex-1 rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600"
+                className="flex-1 rounded-[10px] border border-border-base px-4 py-2 text-sm font-medium text-on-surface-variant"
               >
                 Keep Reviewing
               </button>
               <button
-                onClick={handleSubmit}
+                onClick={() => void submitRound()}
                 disabled={submitting}
-                className="flex-1 rounded-full bg-navy-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className={`${buttonClass('primary')} flex-1`}
               >
                 {submitting ? 'Submitting...' : 'Confirm Submit'}
               </button>

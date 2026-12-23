@@ -2,7 +2,9 @@ export interface JobRole {
   role_id: string
   role_name: string
   description: string
-  assessment_topics: string[]
+  required_skills: string[]
+  qualification_requirements: string
+  rounds: { label: string; summary: string }[]
 }
 
 export interface ApplicationConfirmation {
@@ -10,7 +12,7 @@ export interface ApplicationConfirmation {
   candidate_name: string
   job_role: string
   submitted_at: string
-  message: string
+  screening_enabled: boolean
 }
 
 export interface CandidateLoginResponse {
@@ -22,15 +24,25 @@ export interface CandidateLoginResponse {
   job_role?: string | null
 }
 
+export interface RoundStatus {
+  round: string
+  label: string
+  status: string
+}
+
 export interface InstructionsOut {
   candidate_name: string
   job_role: string
-  total_questions: number
-  duration_minutes: number
-  total_marks: number
-  passing_marks: number
-  already_attempted: boolean
-  attempt_status: string | null
+  overall_status: string
+  rounds: RoundStatus[]
+  round: 'english' | 'aptitude' | 'computer' | 'typing' | null
+  round_label: string | null
+  total_questions: number | null
+  duration_minutes: number | null
+  passing_marks: number | null
+  min_wpm: number | null
+  min_accuracy: number | null
+  in_progress: boolean
 }
 
 export interface QuestionOut {
@@ -42,9 +54,14 @@ export interface QuestionOut {
 
 export interface StartAssessmentOut {
   attempt_id: string
-  server_start_time: string
-  duration_seconds: number
+  round: 'english' | 'aptitude' | 'computer' | 'typing'
+  round_label: string
+  end_time: string
+  violation_count: number
   questions: QuestionOut[]
+  passage: string | null
+  passage_id: string | null
+  saved_answers: Record<string, string>
 }
 
 export interface AssessmentStatusOut {
@@ -68,16 +85,12 @@ export interface ResultOut {
   candidate_name: string
   candidate_id: string
   job_role: string
-  total_questions: number
-  correct_answers: number
-  incorrect_answers: number
-  unanswered_questions: number
-  obtained_marks: number
-  total_marks: number
-  percentage: number
-  time_taken_seconds: number
-  submission_status: string
-  violation_count: number
-  final_status: 'PASSED' | 'FAILED' | 'DISQUALIFIED' | 'INCOMPLETE'
-  evaluation_date: string
+  overall_status: string
+  next_round_label: string | null
+  rounds: (RoundStatus & {
+    obtained_marks: number | null
+    total_marks: number | null
+    words_per_minute: number | null
+    accuracy: number | null
+  })[]
 }

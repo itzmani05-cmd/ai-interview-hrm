@@ -64,7 +64,7 @@ async def test_unique_and_unknown_column(db):
     import asyncpg
 
     with pytest.raises(asyncpg.UniqueViolationError):
-        await db.candidates.insert_one(_candidate(candidate_id="APP-2"))  # same email+role
+        await db.candidates.insert_one(_candidate())  # same candidate_id
     with pytest.raises(ValueError):
         await db.candidates.insert_one(_candidate(candidate_id="APP-3", bogus=1))
     with pytest.raises(ValueError):

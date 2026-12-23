@@ -16,8 +16,8 @@ export default function QuestionNav({
   const answeredCount = answeredQuestionIds.size
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between text-xs font-medium text-slate-500">
+    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-4">
+      <div className="mb-3 flex items-center justify-between text-xs font-medium text-on-surface-variant">
         <span>Progress</span>
         <span>
           {answeredCount}/{totalQuestions} answered
@@ -33,10 +33,10 @@ export default function QuestionNav({
               onClick={() => onJump(idx)}
               className={`flex h-9 w-9 items-center justify-center rounded-lg text-xs font-semibold transition ${
                 isCurrent
-                  ? 'bg-navy-900 text-white ring-2 ring-navy-900 ring-offset-2'
+                  ? 'bg-primary text-white ring-2 ring-primary ring-offset-2'
                   : isAnswered
-                    ? 'bg-brand-500/15 text-brand-700'
-                    : 'bg-slate-100 text-slate-500'
+                    ? 'bg-primary/15 text-primary'
+                    : 'bg-surface-container text-on-surface-variant'
               }`}
             >
               {idx + 1}
@@ -44,15 +44,15 @@ export default function QuestionNav({
           )
         })}
       </div>
-      <div className="mt-4 space-y-1.5 text-xs text-slate-500">
+      <div className="mt-4 space-y-1.5 text-xs text-on-surface-variant">
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-brand-500/15" /> Answered
+          <span className="h-3 w-3 rounded bg-primary/15" /> Answered
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-slate-100" /> Unanswered
+          <span className="h-3 w-3 rounded bg-surface-container" /> Unanswered
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-navy-900" /> Current
+          <span className="h-3 w-3 rounded bg-primary" /> Current
         </div>
       </div>
     </div>

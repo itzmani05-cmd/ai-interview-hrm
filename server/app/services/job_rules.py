@@ -1,19 +1,29 @@
-"""Per-job assessment rules, falling back to the service-wide defaults."""
+"""Per-job round rules, falling back to the defaults in `app.data.rounds`."""
 
-from app.config import get_settings
+from app.data.rounds import DEFAULT_ROUNDS, ROUND_ORDER
 from app.database import get_db
 
-settings = get_settings()
+
+def merge_rules(stored: dict | None) -> dict:
+    rules = {name: {**default, **((stored or {}).get(name) or {})} for name, default in DEFAULT_ROUNDS.items()}
+    for rule in rules.values():
+        rule["enabled"] = rule.get("enabled") is not False
+        if "pass_marks" in rule:
+            rule["pass_marks"] = min(rule["pass_marks"], rule["questions"])
+    return rules
 
 
-async def get_assessment_rules(job_role_name: str) -> dict:
-    """Questions, duration and pass mark for a job. One mark per question, so total marks == questions."""
+def enabled_rounds(rules: dict) -> list[str]:
+    """The rounds this job uses, in order."""
+    return [name for name in ROUND_ORDER if rules[name]["enabled"]]
+
+
+async def is_screening_enabled(job_role_name: str) -> bool:
+    """Off means anyone registered for the job may take the rounds."""
     role = await get_db().job_roles.find_one({"role_name": job_role_name}) or {}
-    questions = role.get("assessment_questions") or settings.assessment_total_questions
-    duration = role.get("assessment_duration_minutes") or settings.assessment_duration_minutes
-    pass_marks = role.get("pass_marks") or settings.assessment_pass_marks
-    return {
-        "questions": questions,
-        "duration_minutes": duration,
-        "pass_marks": min(pass_marks, questions),
-    }
+    return role.get("screening_enabled") is not False
+
+
+async def get_round_rules(job_role_name: str) -> dict:
+    role = await get_db().job_roles.find_one({"role_name": job_role_name}) or {}
+    return merge_rules(role.get("rounds"))

@@ -1,0 +1,1589 @@
+/*
+ * BIGWIGS WorkOS theme. Imported after index.css (see main.tsx).
+ *
+ * 1. The brand palette.
+ * 2. The app's own tokens, pointed at that palette (index.css turns them into Tailwind colours).
+ * 3. Component styling, hooked on the ui-*, app-* and auth-* classes.
+ *
+ * Rules outside a cascade layer beat Tailwind utilities; rules in @layer components are
+ * defaults that a utility on the element can still override.
+ */
+
+/* ============ 1 · Brand palette (light) ============ */
+:root {
+  --primary: #1e4fd8; /* royal blue: buttons, active tabs, links */
+  --primary-dark: #1539a8; /* hover */
+  --primary-light: #e8eeff; /* active menu bg, chips, selected rows */
+  --accent-violet: #7c3aed; /* gradient end, highlights */
+  --gradient-btn: linear-gradient(90deg, #1e4fd8 0%, #6d3aed 100%);
+  --navy: #0b1b4a; /* sidebar bg, headings */
+  --navy-2: #13286b; /* sidebar hover / bottom wave */
+  --bg-page: #f3f6ff;
+  --bg-gradient: linear-gradient(180deg, #eef3ff 0%, #f7f5ff 100%);
+  --card: #ffffff;
+  --border: #e3e8f4;
+  --text: #0f1a3c;
+  --text-muted: #64708a; /* labels, helper text */
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --warning: #d97706;
+  --warning-bg: #fef3c7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --info-bg: #eef2ff;
+
+  /* ============ 2 · App tokens ============ */
+  --heading: var(--navy);
+
+  /* Surfaces */
+  --bg-surface: var(--card);
+  --bg-subtle: #f7f9ff; /* table headers, footers, inner boxes */
+  --bg-muted: #f1f4fb; /* search, segmented track */
+  --bg-hover: #f7f9ff;
+  --bg-panel: var(--info-bg);
+
+  /* Borders */
+  --border-soft: var(--border);
+  --border-row: #ebeffa;
+
+  /* Text */
+  --text-2: #2b3658;
+  --text-3: #4a5578;
+  --text-disabled: #8892ab;
+
+  /* Brand */
+  --accent: var(--primary);
+  --accent-hover: var(--primary-dark);
+  --accent-text: var(--primary);
+  --accent-tint: var(--primary-light);
+  --accent-tint-2: #f4f7ff;
+  --accent-on-tint: var(--primary-dark);
+  --accent-border: #c3d2fa;
+  --on-accent: #ffffff;
+  --focus-ring: 0 0 0 3px rgba(30, 79, 216, 0.15);
+
+  /* Status. The text shades are one step darker than the fills so small text passes 4.5:1. */
+  --success-fg: #15803d;
+  --success-dot: var(--success);
+  --warning-fg: #b45309;
+  --warning-dot: var(--warning);
+  --danger-fg: #b91c1c;
+  --danger-dot: var(--danger);
+  --info-fg: #1d4ed8;
+  --info-dot: var(--primary);
+  --neutral-bg: #f1f5f9;
+  --neutral-fg: #556176;
+  --neutral-dot: #94a3b8;
+  --badge: var(--danger);
+
+  /* Charts */
+  --chart-1: var(--primary);
+  --chart-2: #8ca6f2;
+  --chart-3: #dbe4fd;
+  --chart-4: var(--success);
+  --chart-5: var(--warning);
+  --chart-6: var(--danger);
+  --chart-track: #edf1fb;
+
+  /* Overlays */
+  --scrim: #0b1230;
+  --skeleton-glint: rgb(255 255 255 / 0.85);
+
+  /* Shape and elevation */
+  --radius-control: 10px;
+  --radius-surface: 16px;
+  --shadow-card: 0 4px 20px rgba(30, 79, 216, 0.06);
+  --shadow-button: 0 6px 16px rgba(30, 79, 216, 0.25);
+
+  /* Soft blurred shapes in the page corners */
+  --page-shapes:
+    radial-gradient(38rem 26rem at 100% 0%, rgba(124, 58, 237, 0.09), transparent 70%),
+    radial-gradient(42rem 30rem at 0% 100%, rgba(30, 79, 216, 0.09), transparent 70%),
+    radial-gradient(26rem 20rem at 0% 0%, rgba(96, 165, 250, 0.1), transparent 70%);
+}
+
+/* Dark theme: same brand on navy surfaces. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --primary: #3b66e0; /* white text still passes 4.5:1 */
+  --primary-dark: #3159cf;
+  --primary-light: rgba(76, 122, 245, 0.2);
+  --bg-page: #090e22;
+  --bg-gradient: linear-gradient(180deg, #0a1026 0%, #0d0f26 100%);
+  --card: #111936;
+  --border: #25305a;
+  --text: #eef2ff;
+  --text-muted: #97a3c6;
+  --success-bg: rgba(22, 163, 74, 0.18);
+  --warning-bg: rgba(217, 119, 6, 0.18);
+  --danger-bg: rgba(220, 38, 38, 0.2);
+  --info-bg: rgba(76, 122, 245, 0.16);
+
+  --heading: #f4f6ff;
+  --bg-subtle: #162044;
+  --bg-muted: #182248;
+  --bg-hover: #172145;
+  --border-row: #1d2750;
+  --text-2: #d3d9ee;
+  --text-3: #b3bcda;
+  --text-disabled: #66719a;
+
+  --accent-text: #9db6ff;
+  --accent-tint-2: rgba(76, 122, 245, 0.1);
+  --accent-on-tint: #c3d2ff;
+  --accent-border: rgba(157, 182, 255, 0.35);
+  --focus-ring: 0 0 0 3px rgba(76, 122, 245, 0.4);
+
+  --success-fg: #6fd39a;
+  --success-dot: #34c474;
+  --warning-fg: #f7bd62;
+  --warning-dot: #f2a33a;
+  --danger-fg: #ff9a9a;
+  --danger-dot: #f05252;
+  --info-fg: #9db6ff;
+  --info-dot: #6c92ff;
+  --neutral-bg: #222c55;
+  --neutral-fg: #c8d0ea;
+  --neutral-dot: #6a769f;
+  --badge: #ef4444;
+
+  --chart-1: #6c92ff;
+  --chart-2: #4560b8;
+  --chart-3: #27346a;
+  --chart-4: #34c474;
+  --chart-5: #f2a33a;
+  --chart-6: #f05252;
+  --chart-track: #1c2650;
+
+  --scrim: #000000;
+  --skeleton-glint: rgb(255 255 255 / 0.07);
+
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ============ 3 · Components ============ */
+
+/* ---- Typography ---- */
+body {
+  font-feature-settings: normal;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    color: var(--heading);
+  }
+}
+
+:is(h1, h2, h3).text-on-surface {
+  color: var(--heading);
+}
+
+.page-title,
+.app-panel h1 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--heading);
+}
+
+@media (max-width: 639px) {
+  .page-title,
+  .app-panel h1 {
+    font-size: 24px;
+  }
+}
+
+.ui-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Blue text needs the lighter shade to stay readable on navy. */
+:root[data-theme='dark'] :is(.text-primary, .text-accent) {
+  color: var(--accent-text);
+}
+
+/* ---- Motion ---- */
+@layer base {
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+}
+
+/* ---- Page background ---- */
+.app-panel {
+  background: var(--page-shapes), var(--bg-gradient);
+}
+
+/* ---- Brand lockup: mark, company name, divider, WorkOS ---- */
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.app-brand-mark {
+  height: 46px;
+  width: auto;
+}
+
+/* The full company logo (login and sign up). */
+.app-brand-logo {
+  height: 58px;
+  width: auto;
+}
+
+/*
+ * The WorkOS logo. Its lettering is 84 of its 218 image px tall and the company logo's BIGWIGS is
+ * 61 of 220, so 0.72 of the company logo's height makes the two lettering sizes equal.
+ */
+.app-brand-workos {
+  height: 42px;
+  width: auto;
+}
+
+/* Narrow phones: both logos must fit side by side. */
+@media (max-width: 479px) {
+  .app-brand-logo {
+    height: 44px;
+  }
+
+  .app-brand-workos {
+    height: 32px;
+  }
+}
+
+/* The logos' navy lettering needs a light plate on a dark header. */
+:root[data-theme='dark'] :is(.app-brand-logo, .app-brand-workos) {
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 3px 6px;
+}
+
+/* Company name in the logo's own lettering. The two sizes make both lines the same width. */
+.app-brand-company {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-family: 'Fira Sans', var(--font-sans);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--heading);
+}
+
+.app-brand-company small {
+  font-size: 14.8px;
+}
+
+.app-brand-divider {
+  width: 1px;
+  height: 38px;
+  margin: 0 10px;
+  background: var(--border);
+}
+
+.app-brand-product {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--heading);
+}
+
+.app-brand-product em {
+  position: relative;
+  font-style: normal;
+  color: var(--accent-text);
+}
+
+/* The swoosh over "OS". */
+.app-brand-product em::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -3px;
+  width: 50px;
+  height: 24px;
+  border-top: 2px solid var(--primary);
+  border-right: 2px solid var(--primary);
+  border-radius: 0 100% 0 0;
+}
+
+/* The app header is crowded on tablets, so the company name waits for more room. */
+@media (max-width: 899px) {
+  .app-header .app-brand-company,
+  .app-header .app-brand-divider {
+    display: none;
+  }
+}
+
+/* Phones show the mark alone, which leaves room for the header buttons. */
+@media (max-width: 767px) {
+  .app-header .app-brand-product {
+    display: none;
+  }
+}
+
+/* The two logos in the header (after login and on account setup), sized for the app header. */
+.app-header .app-brand-logo {
+  height: 68px;
+}
+
+.app-header .app-brand-workos {
+  height: 49px;
+}
+
+/* Tablets drop the company logo, as they drop the typeset name; the WorkOS logo carries the mark. */
+@media (max-width: 899px) {
+  .app-header .app-brand-logo {
+    display: none;
+  }
+}
+
+/* Phones show the mark alone, which leaves room for the header buttons. */
+.app-brand-mark-phone {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .app-header .app-brand-workos {
+    display: none;
+  }
+
+  .app-header .app-brand-mark-phone {
+    display: block;
+  }
+}
+
+/* The mark and company lettering are dark navy, so the drawer shows the brand on a white chip. */
+.app-sidebar .app-brand {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.app-sidebar .app-brand :is(.app-brand-company, .app-brand-product) {
+  color: #0b1b4a;
+}
+
+.app-sidebar .app-brand .app-brand-company,
+.app-sidebar .app-brand .app-brand-divider {
+  display: none;
+}
+
+.app-sidebar .app-brand .app-brand-mark {
+  height: 34px;
+}
+
+.app-sidebar .app-brand .app-brand-product {
+  font-size: 22px;
+}
+
+.app-sidebar .app-brand .app-brand-product em::after {
+  top: -7px;
+  left: -2px;
+  width: 38px;
+  height: 18px;
+}
+
+/* ---- Top header ---- */
+.app-header {
+  z-index: 25;
+  column-gap: 20px;
+  min-height: 76px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The logo keeps its full width; the search box gives way instead. */
+.app-header > :first-child,
+.app-brand-link {
+  flex-shrink: 0;
+}
+
+.app-header .app-icon-btn {
+  border-color: transparent;
+  color: var(--heading);
+}
+
+.app-header .app-icon-btn:hover {
+  background: var(--primary-light);
+  color: var(--accent-text);
+}
+
+.app-header a.rounded-full {
+  border-radius: var(--radius-control);
+}
+
+.app-header-rule {
+  width: 1px;
+  height: 28px;
+  flex-shrink: 0;
+  background: var(--border);
+}
+
+@media (min-width: 900px) {
+  .app-header .app-header-search > div {
+    width: 100%;
+    max-width: 440px;
+  }
+}
+
+.app-header .app-search-input {
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--bg-muted);
+}
+
+.app-header .app-search-input:hover {
+  border-color: var(--accent-border);
+}
+
+.app-header .app-search-input:focus {
+  background: var(--card);
+}
+
+.app-account:hover {
+  background: var(--primary-light);
+}
+
+@media (max-width: 1359px) {
+  .app-tracking-text {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .app-account-text {
+    display: block;
+  }
+}
+
+/* ---- Sidebar ---- */
+.app-sidebar {
+  --color-sidebar-text: #c9d3f0;
+  --color-sidebar-text-strong: #ffffff;
+  --color-sidebar-muted: #93a3d4;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --color-sidebar-active: var(--primary);
+  --color-sidebar-accent: #ffffff;
+  --color-sidebar-border: rgba(255, 255, 255, 0.12);
+
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170' preserveAspectRatio='none'%3E%3Cpath d='M0 62C50 20 96 34 140 74s74 42 100 10v86H0z' fill='%231e4fd8' fill-opacity='.35'/%3E%3Cpath d='M0 104c58-30 104-4 148 22s66 18 92 2v42H0z' fill='%236d3aed' fill-opacity='.3'/%3E%3C/svg%3E")
+      left bottom / 100% 170px no-repeat,
+    linear-gradient(180deg, var(--navy) 62%, var(--navy-2) 100%);
+}
+
+.app-sidebar .rail-item:focus-visible {
+  outline-color: #9db6ff;
+}
+
+/*
+ * Every page fits on one screen: rows share the spare height as padding above and below each
+ * name, and give it up again as the window gets shorter. The list can still be scrolled on a
+ * very low screen, such as a phone held sideways, without showing a bar.
+ */
+.app-sidebar nav {
+  gap: 2px;
+  scrollbar-width: none;
+}
+
+.app-sidebar nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Every row of every section sits directly in the list, so they all get the same height. */
+.app-sidebar nav [role='group'] {
+  display: contents;
+}
+
+.app-sidebar .rail-item {
+  flex: 1 1 46px;
+  min-height: 26px;
+  max-height: 62px;
+  padding-block: 1px;
+}
+
+/* Company Setup sits outside the list, so it takes a set height. */
+.app-sidebar > div:last-child .rail-item {
+  flex: none;
+  height: 46px;
+}
+
+.app-nav-label {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-sidebar-muted);
+}
+
+/* Short windows: tighter section names, then thin rules in their place. */
+@media (max-height: 779px) {
+  .app-sidebar .app-nav-label {
+    padding-block: 5px 2px;
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .app-sidebar nav {
+    gap: 0;
+    padding-top: 6px;
+  }
+
+  .app-sidebar > div:last-child .rail-item {
+    height: 36px;
+  }
+}
+
+@media (max-height: 679px) {
+  .app-sidebar .app-nav-label {
+    height: 1px;
+    margin: 3px 10px;
+    padding: 0;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.14);
+    color: transparent;
+  }
+
+  .app-sidebar .rail-item {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+
+  .app-sidebar > div:last-child .rail-item {
+    height: 30px;
+  }
+}
+
+/* ---- Cards ---- */
+.ui-card,
+.rounded-surface.border.border-border-base {
+  box-shadow: var(--shadow-card);
+}
+
+.rounded-\[20px\] {
+  border-radius: var(--radius-surface);
+}
+
+/* ---- Buttons ---- */
+:is(a, button):is(.bg-primary, .bg-accent):is(.text-on-primary, .text-on-accent):is([class*='px-'], .w-full),
+:is(a, button, label).rounded-full[class*='px-'] {
+  border-radius: var(--radius-control);
+}
+
+:is(a, button):is(.bg-primary, .bg-accent):is(.text-on-primary, .text-on-accent):not(:disabled):hover {
+  box-shadow: var(--shadow-button);
+}
+
+@layer components {
+  .ui-btn-md {
+    min-height: 44px;
+  }
+}
+
+.ui-btn {
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+
+.ui-btn-secondary {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--heading);
+}
+
+.ui-btn-secondary:not(:disabled):hover {
+  border-color: var(--accent-border);
+  background: var(--bg-hover);
+}
+
+/* Main call to action: blue-to-violet gradient; .ui-btn-arrow adds the trailing arrow. */
+.ui-btn-cta {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--gradient-btn);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(30, 79, 216, 0.2);
+}
+
+.ui-btn-cta:not(:disabled):hover {
+  filter: brightness(0.93);
+  box-shadow: var(--shadow-button);
+}
+
+.ui-btn-arrow:not([aria-busy='true'])::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* ---- Inputs and selects ---- */
+@layer components {
+  input.ui-field,
+  select.ui-field {
+    height: 44px;
+  }
+}
+
+.ui-field {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background-color: var(--card);
+}
+
+.ui-field-icon {
+  color: var(--text-muted);
+}
+
+:is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea):focus {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+:is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+:is(input, select, textarea):is(.rounded-full, .rounded-\[14px\]) {
+  border-radius: var(--radius-control);
+}
+
+input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--primary);
+}
+
+/* ---- Tabs (pill style) ---- */
+.ui-tabs {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary-light) 60%, var(--card));
+}
+
+.ui-tab:is([aria-selected='true'], [aria-pressed='true']) {
+  color: #ffffff;
+}
+
+.ui-tab-pill {
+  background: var(--primary);
+}
+
+.ui-tab:is([aria-selected='true'], [aria-pressed='true']) .ui-tab-count {
+  background: #ffffff;
+  color: #1539a8;
+}
+
+.ui-tabbar {
+  gap: 8px;
+  border-bottom: 0;
+  padding-block: 2px;
+}
+
+.ui-tabbar-tab {
+  margin-bottom: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text-3);
+}
+
+.ui-tabbar-tab:hover {
+  background: var(--primary-light);
+  color: var(--accent-text);
+}
+
+.ui-tabbar-tab:is([aria-selected='true'], [aria-current='page']),
+.ui-tabbar-tab:is([aria-selected='true'], [aria-current='page']):hover {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.ui-tabbar-tab[aria-selected='true'] .ui-tab-count {
+  background: #ffffff;
+  color: #1539a8;
+}
+
+/* Hand-made tab bars (inside a .ui-tabs track) share the active pill. */
+.ui-segment:is([aria-selected='true'], .is-active) {
+  background: var(--primary);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.ui-segment[aria-selected='true'] .ui-tab-count {
+  background: #ffffff;
+  color: #1539a8;
+}
+
+/* ---- Status pills ---- */
+.bg-success\/10 {
+  background-color: var(--success-bg);
+}
+
+.bg-warning\/10 {
+  background-color: var(--warning-bg);
+}
+
+.bg-danger\/10 {
+  background-color: var(--danger-bg);
+}
+
+.ui-badge {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ui-badge:is(.bg-on-surface-variant\/10, .bg-outline\/10) {
+  background-color: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+
+/* A small status dot on badges that don't already draw one. */
+.ui-badge:not(:has(> span))::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* ---- Tables ---- */
+.app-panel table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.app-panel table tbody td {
+  height: 52px;
+}
+
+.app-panel tbody tr:hover {
+  background-color: var(--bg-hover);
+}
+
+/* ---- Summary strip: one white card ---- */
+.stat-strip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--heading);
+}
+
+/* ---- Menus and the notifications panel ---- */
+.ui-dropdown {
+  border-radius: 14px;
+}
+
+.ui-unread {
+  background: var(--info-bg);
+}
+
+.ui-unread-dot {
+  background: var(--danger);
+}
+
+/* ============ Footer ============ */
+.app-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.app-footer-link {
+  border-radius: 4px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.app-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* ============ Sign-in pages ============ */
+/* Login and Sign Up: darker and larger than the app footer. */
+.app-footer.auth-footer {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.auth-page {
+  background:
+    radial-gradient(48rem 34rem at 4% 12%, rgba(96, 165, 250, 0.3), transparent 70%),
+    radial-gradient(40rem 30rem at 55% 8%, rgba(147, 197, 253, 0.22), transparent 70%),
+    radial-gradient(44rem 34rem at 100% 100%, rgba(124, 58, 237, 0.14), transparent 70%), var(--bg-gradient);
+}
+
+/*
+ * Everything below .auth-screen is the layout of the design (data/ PDF, steps 2 and 3).
+ * Phones and tablets stack: card first, then the welcome column. From 1024px the page is the
+ * design's 1600 x 900 composition, sized in design pixels (--u) so it scales with the window.
+ */
+.auth-screen {
+  overflow: hidden auto;
+}
+
+.auth-header {
+  position: relative;
+  z-index: 1;
+  min-height: 78px;
+  padding: 0 16px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.auth-help {
+  gap: 8px;
+}
+
+.auth-help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.auth-help-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.auth-help-link svg {
+  color: var(--accent-text);
+}
+
+.auth-help-link:hover {
+  background: var(--primary-light);
+  color: var(--accent-text);
+}
+
+/* Contact HR, the one to reach for, is outlined and fills on hover. */
+.auth-help-link.is-primary {
+  margin-left: 8px;
+  border-color: var(--accent-border);
+  background: var(--card);
+}
+
+.auth-help-link.is-primary:hover {
+  border-color: #0b1b5e;
+  background: #0b1b5e;
+  color: #ffffff;
+}
+
+.auth-help-link.is-primary:hover svg {
+  color: #ffffff;
+}
+
+.auth-frame {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/*
+ * The office building, as in step 2 of the design: one picture that melts into the sky behind the
+ * page. It fades out at the left, top and bottom, and at the right where it goes under the card, so
+ * it has no edge to show.
+ */
+.auth-scene {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask:
+    linear-gradient(90deg, transparent 0%, #000 22%, #000 58%, transparent 72%),
+    linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect;
+}
+
+:root[data-theme='dark'] .auth-scene img {
+  opacity: 0.6;
+}
+
+.auth-card {
+  max-width: 520px;
+  border: 1px solid color-mix(in srgb, var(--card) 60%, var(--border));
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(30, 79, 216, 0.16);
+  backdrop-filter: blur(16px);
+}
+
+.auth-tabs {
+  gap: 4px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: var(--primary-light);
+  padding: 5px;
+}
+
+.auth-tab {
+  position: relative;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--heading);
+}
+
+.auth-tab svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 479px) {
+  /* Each label stays on one line. */
+  .auth-tab {
+    padding: 0 2px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .auth-tab svg {
+    display: none;
+  }
+}
+
+.auth-tab:hover {
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+
+.auth-tab[aria-current='page'] {
+  background: #0b1b5e;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(11, 27, 94, 0.28);
+}
+
+:root[data-theme='dark'] .auth-tab[aria-current='page'] {
+  background: var(--primary);
+}
+
+.auth-title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--heading);
+}
+
+.auth-subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.auth-body {
+  margin-top: 20px;
+}
+
+.auth-form {
+  gap: 14px;
+}
+
+.auth-form input.ui-field {
+  height: 48px;
+}
+
+.auth-form .ui-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.auth-small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.auth-card :is(a, button).ui-btn-cta {
+  min-height: 50px;
+  border-radius: 999px;
+  background: #0a3cc2;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.auth-link {
+  border-radius: 4px;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.is-login .auth-link {
+  text-decoration: none;
+}
+
+.is-login .auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-screen.is-tabbed .auth-header {
+  min-height: 92px;
+}
+
+/* ---- Welcome column ---- */
+.auth-welcome {
+  align-items: center;
+  text-align: center;
+}
+
+.auth-hero {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--heading);
+}
+
+@media (min-width: 640px) {
+  .auth-hero {
+    font-size: 54px;
+  }
+}
+
+.auth-keyword {
+  color: var(--accent-text);
+}
+
+/*
+ * The orbit curve around "WorkOS" in the logo: it starts thin above the "k", sweeps over the right of
+ * the word, thickens there, then runs back thin underneath to the "W". Traced from the logo and
+ * drawn as an SVG so it scales with the heading.
+ */
+.auth-hero .auth-keyword {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  margin: 0 0.32em 0 0.04em;
+}
+
+.auth-hero .auth-keyword::after {
+  content: '';
+  position: absolute;
+  inset: -0.2em -17% -0.3em -3%;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 177' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%236f9be0'/><stop offset='1' stop-color='%231a3ca6'/></linearGradient></defs><path fill='url(%23g)' d='M333 1C468 12 550 52 544 94C536 147 348 180 178 172C78 168 18 152 0 130C63 159 228 169 358 157C483 142 532 110 524 82C516 48 440 20 333 1Z'/></svg>")
+    center / 100% 100% no-repeat;
+}
+
+.auth-header .app-brand-product em::after {
+  display: none;
+}
+
+.auth-tagline {
+  margin-top: 14px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.auth-intro {
+  max-width: 540px;
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+/* Product tiles: coloured icon, name, muted two-line description, arrow. */
+.auth-features {
+  gap: 14px;
+  max-width: 560px;
+  margin-top: 24px;
+}
+
+.auth-feature {
+  position: relative;
+  gap: 16px;
+  border: 1px solid color-mix(in srgb, var(--card) 40%, var(--border));
+  border-radius: var(--radius-surface);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(30, 79, 216, 0.1);
+}
+
+.auth-feature::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  width: 17px;
+  height: 17px;
+  background: var(--heading);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.auth-feature svg {
+  width: 34px;
+  height: 34px;
+  color: var(--primary);
+}
+
+.auth-feature:nth-child(4n + 2) svg {
+  color: var(--accent-violet);
+}
+
+.auth-feature:nth-child(4n + 3) svg {
+  color: #0d9488;
+}
+
+.auth-feature:nth-child(4n + 4) svg {
+  color: #ea580c;
+}
+
+/* Only the name sits beside the arrow, so the description can use the full width. */
+.auth-feature-name {
+  padding-right: 24px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+/* The description keeps to its two lines. */
+.auth-feature-text {
+  white-space: nowrap;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* ---- Highlight strip ---- */
+.auth-strip {
+  gap: 16px 0;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  padding: 18px 16px;
+}
+
+.auth-highlight {
+  gap: 16px;
+}
+
+.auth-highlight svg {
+  width: 32px;
+  height: 32px;
+  color: var(--accent-text);
+}
+
+.auth-highlight-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.auth-highlight-text {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+@media (min-width: 1024px) {
+  .auth-screen {
+    /* One design pixel: the 1600 x 940 composition (with the footer) fitted to the window. */
+    --u: clamp(0.82px, min(calc(var(--app-vw) / 16), calc(var(--app-vh) / 9.4)), 1.7px);
+    --auth-card: 546;
+    /* Space between the card and the right edge of the page. */
+    --auth-gutter: 110;
+  }
+
+  .auth-header {
+    min-height: calc(var(--u) * 78);
+    padding: 0 calc(var(--u) * 56);
+  }
+
+  .auth-header .app-brand {
+    zoom: 1.25;
+  }
+
+  .auth-screen.is-tabbed .auth-header {
+    min-height: max(88px, calc(var(--u) * 104));
+  }
+
+  .auth-screen.is-tabbed .auth-header .app-brand {
+    zoom: 1.45;
+  }
+
+  .auth-screen.is-tabbed .auth-header .app-brand-logo {
+    height: 50px;
+  }
+
+  .auth-screen.is-tabbed .auth-header .app-brand-workos {
+    height: 52px;
+  }
+
+  .auth-help {
+    gap: calc(var(--u) * 10);
+  }
+
+  .auth-help-link {
+    gap: calc(var(--u) * 10);
+    min-height: max(38px, calc(var(--u) * 48));
+    padding: 0 calc(var(--u) * 20);
+    font-size: max(13px, calc(var(--u) * 17));
+  }
+
+  .auth-help-link svg {
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+
+  .auth-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * var(--auth-card));
+    align-items: center;
+    gap: calc(var(--u) * 24);
+    max-width: calc(var(--u) * 2600);
+    padding: calc(var(--u) * 20) calc(var(--u) * var(--auth-gutter)) calc(var(--u) * 20) calc(var(--u) * 90);
+  }
+
+  /* The taller header leaves less room: the four-field sign-up card must still fit. */
+  .auth-screen.is-tabbed .auth-frame {
+    padding-block: calc(var(--u) * 10);
+  }
+
+  .auth-welcome {
+    grid-area: 1 / 1;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .auth-card {
+    grid-area: 1 / 2;
+    max-width: none;
+    border-radius: calc(var(--u) * 28);
+    padding: calc(var(--u) * 24) calc(var(--u) * 28) calc(var(--u) * 28);
+  }
+
+  /*
+   * Fills the height between the header and the strip, from just past the welcome column (its 90
+   * padding plus the 630 tiles, pulled 12 left, plus 40) to 208 under the card. The first term of each side is
+   * the margin beside the centred frame.
+   */
+  .auth-scene {
+    display: block;
+    top: 0;
+    left: calc((100% - min(100%, var(--u) * 2600)) / 2 + var(--u) * 748);
+    right: calc((100% - min(100%, var(--u) * 2600)) / 2 + var(--u) * (var(--auth-card) + var(--auth-gutter) - 208));
+    height: 100%;
+  }
+
+  /* The right fade is measured from the box's end, so it stays at the card's edge at any width. */
+  .auth-scene img {
+    mask-image:
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        #000 14%,
+        #000 calc(100% - var(--u) * 240),
+        transparent calc(100% - var(--u) * 174)
+      ),
+      linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  }
+
+  .auth-tabs {
+    margin-bottom: calc(var(--u) * 24);
+  }
+
+  .auth-tab {
+    gap: calc(var(--u) * 14);
+    min-height: max(40px, calc(var(--u) * 48));
+    font-size: max(13px, calc(var(--u) * 17));
+  }
+
+  .auth-tab svg {
+    width: calc(var(--u) * 28);
+    height: calc(var(--u) * 28);
+  }
+
+  .auth-title {
+    font-size: max(22px, calc(var(--u) * 28));
+  }
+
+  .auth-subtitle {
+    font-size: max(13px, calc(var(--u) * 16));
+  }
+
+  .auth-form .ui-label {
+    font-size: max(14px, calc(var(--u) * 16));
+  }
+
+  .auth-body {
+    margin-top: calc(var(--u) * 20);
+    padding: 0 calc(var(--u) * 8);
+  }
+
+  .auth-form {
+    gap: calc(var(--u) * 15);
+  }
+
+  .auth-form input.ui-field {
+    height: max(42px, calc(var(--u) * 50));
+    font-size: max(14px, calc(var(--u) * 16));
+  }
+
+  .auth-form .ui-field-icon {
+    left: calc(var(--u) * 18);
+  }
+
+  .auth-form .ui-field-icon svg {
+    width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+  }
+
+  .auth-form .ui-field-icon + input.ui-field {
+    padding-left: calc(var(--u) * 56);
+  }
+
+  .auth-small {
+    font-size: max(13px, calc(var(--u) * 16));
+  }
+
+  .auth-card :is(a, button).ui-btn-cta {
+    min-height: max(44px, calc(var(--u) * 52));
+    padding-block: 0;
+    font-size: max(15px, calc(var(--u) * 19));
+  }
+
+  .auth-hero {
+    font-size: calc(var(--u) * 68);
+  }
+
+  .auth-tagline {
+    margin-top: calc(var(--u) * 20);
+    font-size: calc(var(--u) * 29);
+  }
+
+  .auth-intro {
+    max-width: calc(var(--u) * 560);
+    margin-top: calc(var(--u) * 12);
+    font-size: max(15px, calc(var(--u) * 22));
+  }
+
+  .auth-features {
+    gap: calc(var(--u) * 16);
+    max-width: calc(var(--u) * 630);
+    margin-top: calc(var(--u) * 34);
+    margin-left: calc(var(--u) * -12);
+  }
+
+  .auth-feature {
+    gap: calc(var(--u) * 18);
+    min-height: calc(var(--u) * 112);
+    padding: calc(var(--u) * 20) calc(var(--u) * 22);
+  }
+
+  .auth-feature::after {
+    top: calc(var(--u) * 22);
+    right: calc(var(--u) * 20);
+    width: calc(var(--u) * 23);
+    height: calc(var(--u) * 23);
+  }
+
+  .auth-feature svg {
+    width: calc(var(--u) * 46);
+    height: calc(var(--u) * 46);
+  }
+
+  .auth-feature-name {
+    font-size: max(14px, calc(var(--u) * 20));
+  }
+
+  .auth-feature-text {
+    font-size: max(12px, calc(var(--u) * 16));
+  }
+
+  .auth-strip {
+    padding: calc(var(--u) * 20) calc(var(--u) * 52);
+  }
+
+  .auth-highlight {
+    gap: calc(var(--u) * 20);
+  }
+
+  .auth-highlight + .auth-highlight {
+    border-left: 1px solid var(--border);
+  }
+
+  .auth-highlight svg {
+    width: calc(var(--u) * 46);
+    height: calc(var(--u) * 46);
+  }
+
+  .auth-highlight-name {
+    font-size: max(17px, calc(var(--u) * 21));
+  }
+
+  .auth-highlight-text {
+    font-size: max(14px, calc(var(--u) * 17));
+  }
+}
+
+/* ============ Success and information blocks ============ */
+.ui-note {
+  border-radius: 12px;
+  background: var(--info-bg);
+  padding: 12px 16px;
+}
+
+.ui-success-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px 32px;
+}
+
+.ui-success-card h2 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* ============ Account setup ============ */
+.setup-page {
+  /* Full height even under the page zoom (see --app-vh in index.css). */
+  min-height: calc(var(--app-vh) * 100);
+  background: var(--page-shapes), var(--bg-gradient);
+}
+
+.setup-aside {
+  background: linear-gradient(180deg, var(--card) 70%, var(--info-bg));
+}
+
+.setup-avatar {
+  box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+.setup-pill {
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background: var(--gradient-btn);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: #ffffff;
+}
+
+/* Vertical progress: 28px circles joined by a line that turns green when a step is done. */
+.ui-step {
+  position: relative;
+}
+
+.ui-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 38px;
+  bottom: -6px;
+  left: 21px;
+  width: 2px;
+  background: var(--border);
+}
+
+.ui-step.is-done::after {
+  background: var(--success);
+}
+
+.ui-step-dot {
+  width: 28px;
+  height: 28px;
+}
+
+.ui-step-button[aria-current='step'] {
+  background: var(--primary-light);
+}
+
+.ui-section-title {
+  border-radius: 8px;
+  background: var(--info-bg);
+  padding: 8px 12px;
+  color: var(--heading);
+}
+
+.ui-policy:hover {
+  border-color: var(--accent-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+}

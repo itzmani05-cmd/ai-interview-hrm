@@ -14,21 +14,21 @@ frontend/  React + TypeScript + Vite + Tailwind CSS v4 + Framer Motion
 
 ## Workflow implemented
 
-1. Candidate applies (`/apply`) with resume upload → stored in Postgres, a
-   background task runs AI resume screening (Round 1).
-2. Gemini extracts and semantically scores the resume against the selected
-   role's predefined requirements → `SHORTLISTED` / `NOT_SHORTLISTED` /
-   `PROCESSING_FAILED`, decided against a configurable threshold
-   (`SCREENING_THRESHOLD`), never by the AI directly.
-3. A branded HTML email is sent automatically (Resend) with the outcome.
-4. Shortlisted candidates log in (`/login`) with email + DOB (internal
-   company system — no OTP step) to reach Round 2.
-5. Instructions page → 45-minute, 40-question, role-specific proctored
-   assessment with a server-authoritative timer, autosave, tab/fullscreen
-   violation monitoring (1 warning, then termination), and single-attempt
-   locking.
-6. Objective backend scoring (33/40 to pass) → result stored → result email
-   sent automatically → session closed.
+1. Candidate applies (`/apply`) with a resume; AI screening marks them
+   `SHORTLISTED` / `NOT_SHORTLISTED` / `PROCESSING_FAILED` and emails them.
+2. Shortlisted candidates log in (`/login`) with email + DOB and take three
+   rounds in order, passing each to reach the next:
+   - **Basic English** (multiple choice, default 20 questions, 20 min, pass 12)
+   - **Aptitude** (multiple choice, default 20 questions, 25 min, pass 12)
+   - **Typewriting** (copy a passage, default 5 min, 30 net WPM, 90% accuracy)
+3. All rounds are server-timed and proctored (1 warning, then termination).
+   One attempt per round; scoring is done on the server.
+4. The result is emailed when a candidate fails a round or passes all three.
+
+HR, Admin and Super Admin edit jobs and each job's round rules on the HRM's
+Recruitment page. Question banks and typing passages live in
+`server/app/data/`. The job seed only creates missing jobs, so HR's edits are
+kept across restarts.
 
 ## Running locally
 
@@ -93,7 +93,7 @@ App: http://localhost:5173
 - **Scoring is 100% backend/deterministic** — Gemini never grades Round 2;
   answer keys never leave the backend (`QuestionOut` schema has no
   `correct_answer` field).
-- Question banks: 50 (Data Entry Agent) / 47 (Annotation Operator) questions,
+- Question banks: 47 (Data Annotation) / 48 (Medical Billing) questions,
   balanced easy/medium/hard, so 40-question attempts have real rotation
   headroom; selection also avoids a candidate's previously-assigned question
   IDs where possible.

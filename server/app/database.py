@@ -51,6 +51,8 @@ TABLES: dict[str, dict[str, str]] = {
         "email": "text",
         "dob": "date",
         "phone": "text",
+        "aadhaar_hash": "text",
+        "aadhaar_last4": "text",
         "resume_path": "text",
         "resume_filename": "text",
         "application_date": "ts",
@@ -71,6 +73,10 @@ TABLES: dict[str, dict[str, str]] = {
         "assessment_questions": "int",
         "assessment_duration_minutes": "int",
         "pass_marks": "int",
+        # Per-job rules for each round; NULL means "use DEFAULT_ROUNDS".
+        "rounds": "json",
+        # False skips resume screening for the job; NULL means on.
+        "screening_enabled": "bool",
     },
     "screening_results": {
         "screening_id": "text",
@@ -117,6 +123,7 @@ TABLES: dict[str, dict[str, str]] = {
         "attempt_status": "text",
         "violation_count": "int",
         "submission_status": "text",
+        "round": "text",
     },
     "candidate_answers": {
         "answer_id": "text",
@@ -141,6 +148,9 @@ TABLES: dict[str, dict[str, str]] = {
         "violation_count": "int",
         "final_status": "text",
         "evaluation_date": "ts",
+        "round": "text",
+        "words_per_minute": "float",
+        "accuracy": "float",
     },
     "violations": {
         "violation_id": "text",
@@ -156,13 +166,17 @@ TABLES: dict[str, dict[str, str]] = {
 # (table, unique?, columns)
 INDEXES: list[tuple[str, bool, tuple[str, ...]]] = [
     ("candidates", True, ("candidate_id",)),
-    ("candidates", True, ("email", "job_role")),
+    # Not unique: a person may apply again once the retake wait is over.
+    ("candidates", False, ("email", "job_role")),
+    ("candidates", False, ("aadhaar_hash",)),
     ("job_roles", True, ("role_id",)),
     ("screening_results", False, ("candidate_id",)),
     ("email_logs", False, ("candidate_id", "email_type")),
     ("question_banks", False, ("job_role", "active")),
     ("assessment_attempts", True, ("attempt_id",)),
     ("assessment_attempts", False, ("candidate_id",)),
+    # One attempt per round. Old rows have a NULL round, which never collides.
+    ("assessment_attempts", True, ("candidate_id", "round")),
     ("candidate_answers", True, ("attempt_id", "question_id")),
     ("assessment_results", True, ("result_id",)),
     ("assessment_results", False, ("candidate_id",)),
@@ -186,6 +200,7 @@ def schema_ddl() -> list[str]:
         for c, t in cols.items():
             stmts.append(f'ALTER TABLE {SCHEMA}."{table}" ADD COLUMN IF NOT EXISTS "{c}" {_SQL_TYPES[t]}')
         stmts.append(f'ALTER TABLE {SCHEMA}."{table}" ENABLE ROW LEVEL SECURITY')
+    stmts.append(f"DROP INDEX IF EXISTS {SCHEMA}.candidates_email_job_role_uq")
     for table, unique, cols in INDEXES:
         name = f"{table}_{'_'.join(cols)}_{'uq' if unique else 'idx'}"
         col_sql = ", ".join(f'"{c}"' for c in cols)

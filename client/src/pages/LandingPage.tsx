@@ -1,3 +1,4 @@
+import { buttonClass } from '../components/ui'
 import { motion } from 'framer-motion'
 import { Brain, FileCheck2, Mail, ScanSearch, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -27,7 +28,7 @@ const PROCESS_STEPS = [
   {
     icon: Brain,
     title: 'Online Assessment',
-    description: 'Shortlisted candidates complete a 45-minute role-specific assessment.',
+    description: 'Shortlisted candidates take the rounds for their role, such as Basic English, Aptitude, Computer Knowledge and Typewriting.',
   },
 ]
 
@@ -43,18 +44,18 @@ export default function LandingPage() {
   }, [])
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="app-panel flex min-h-full flex-col">
       <Navbar />
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-navy-900 to-navy-800 text-white">
+        <section className="auth-page relative overflow-hidden">
           <div className="mx-auto max-w-6xl px-5 py-24 text-center">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-brand-300"
+              className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary"
             >
               <Sparkles size={14} /> AI-Powered Recruitment
             </motion.div>
@@ -62,15 +63,15 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-4xl font-bold tracking-tight sm:text-5xl"
+              className="auth-hero"
             >
-              Careers at BIGWIGS WORKOS
+              Careers at BIGWIGS <span className="auth-keyword">WorkOS</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-300"
+              className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-on-surface-variant"
             >
               BIGWIGS TECHNOLOGIES PRIVATE LIMITED runs an end-to-end AI recruitment
               pipeline &mdash; from intelligent resume screening to a proctored online
@@ -85,7 +86,7 @@ export default function LandingPage() {
             >
               <Link
                 to="/apply"
-                className="inline-flex items-center justify-center rounded-full bg-brand-600 px-7 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-500"
+                className="ui-btn-cta ui-btn-arrow inline-flex items-center justify-center gap-2 px-7 text-sm"
               >
                 Apply Now
               </Link>
@@ -96,13 +97,13 @@ export default function LandingPage() {
         {/* Open Positions */}
         <section className="mx-auto max-w-6xl px-5 py-20">
           <div className="text-center">
-            <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">Open Positions</h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Two roles are currently open for application.
+            <h2 className="text-2xl font-bold text-on-surface sm:text-3xl">Open Positions</h2>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Choose a role and apply.
             </p>
           </div>
 
-          {error && <p className="mt-8 text-center text-sm text-red-600">{error}</p>}
+          {error && <p className="mt-8 text-center text-sm text-danger-text">{error}</p>}
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {jobs.map((job, i) => (
@@ -112,14 +113,14 @@ export default function LandingPage() {
         </section>
 
         {/* Process */}
-        <section className="bg-slate-50 py-20">
+        <section className="py-20">
           <div className="mx-auto max-w-6xl px-5">
             <div className="text-center">
-              <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+              <h2 className="text-2xl font-bold text-on-surface sm:text-3xl">
                 Our Recruitment Process
               </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                Fully automated, from application to result &mdash; two rounds, no waiting on hold.
+              <p className="mt-2 text-sm text-on-surface-variant">
+                Fully automated, from application to result &mdash; no waiting on hold.
               </p>
             </div>
 
@@ -131,15 +132,15 @@ export default function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: i * 0.08 }}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+                  className="rounded-surface border border-border-base bg-surface-container-lowest p-6 text-center shadow-sm"
                 >
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500/10 text-brand-600">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <step.icon size={22} />
                   </div>
-                  <p className="mt-4 text-sm font-semibold text-navy-900">
+                  <p className="mt-4 text-sm font-semibold text-on-surface">
                     Step {i + 1}: {step.title}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-500">{step.description}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-on-surface-variant">{step.description}</p>
                 </motion.div>
               ))}
             </div>
@@ -148,13 +149,13 @@ export default function LandingPage() {
 
         {/* CTA */}
         <section className="mx-auto max-w-4xl px-5 py-20 text-center">
-          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">Ready to get started?</h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <h2 className="text-2xl font-bold text-on-surface sm:text-3xl">Ready to get started?</h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
             Submit your application in minutes and let our AI handle the rest.
           </p>
           <Link
             to="/apply"
-            className="mt-6 inline-flex items-center justify-center rounded-full bg-navy-900 px-7 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-navy-800"
+            className={`${buttonClass('primary')} mt-6`}
           >
             Apply Now
           </Link>

@@ -8,9 +8,10 @@ interface Props {
   file: File | null
   onChange: (file: File | null) => void
   error?: string
+  labelledBy?: string
 }
 
-export default function FileUpload({ file, onChange, error }: Props) {
+export default function FileUpload({ file, onChange, error, labelledBy }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
@@ -61,8 +62,19 @@ export default function FileUpload({ file, onChange, error }: Props) {
           validateAndSet(e.dataTransfer.files[0] ?? null)
         }}
         onClick={() => inputRef.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${
-          dragOver ? 'border-brand-500 bg-brand-500/5' : 'border-slate-300 bg-slate-50'
+        role="button"
+        tabIndex={0}
+        aria-labelledby={labelledBy}
+        aria-invalid={error || localError ? true : undefined}
+        aria-describedby={error || localError ? 'resume-error' : undefined}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault()
+            inputRef.current?.click()
+          }
+        }}
+        className={`flex h-[38px] cursor-pointer items-center justify-center rounded-lg border border-dashed px-3 text-center transition ${
+          dragOver ? 'border-primary bg-primary/5' : 'border-border-base bg-surface-container-low'
         }`}
       >
         <input
@@ -70,27 +82,31 @@ export default function FileUpload({ file, onChange, error }: Props) {
           type="file"
           accept=".pdf,.doc,.docx"
           className="hidden"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(e) => validateAndSet(e.target.files?.[0] ?? null)}
         />
         {!file ? (
           <>
-            <UploadCloud className="mb-2 text-slate-400" size={28} />
-            <p className="text-sm font-medium text-slate-700">
-              Click to upload or drag and drop your resume
+            <UploadCloud className="mr-2 shrink-0 text-outline" size={16} />
+            <p className="truncate text-xs font-medium text-on-surface-variant">
+              Upload resume{' '}
+              <span className="font-normal text-on-surface-variant">
+                &middot; PDF, DOC, DOCX &middot; Max {MAX_SIZE_MB}MB
+              </span>
             </p>
-            <p className="mt-1 text-xs text-slate-500">PDF, DOC or DOCX &middot; Max {MAX_SIZE_MB}MB</p>
           </>
         ) : (
-          <div className="flex w-full items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 shadow-sm">
+          <div className="flex w-full items-center justify-between gap-3 px-1">
             <div className="flex items-center gap-3 overflow-hidden">
-              <FileText className="shrink-0 text-brand-600" size={20} />
-              <div className="overflow-hidden text-left">
-                <p className="truncate text-sm font-medium text-slate-800">{file.name}</p>
-                <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} KB</p>
-              </div>
+              <FileText className="shrink-0 text-primary" size={16} />
+              <p className="truncate text-xs font-medium text-on-surface">
+                {file.name}{' '}
+                <span className="font-normal text-on-surface-variant">{(file.size / 1024).toFixed(0)} KB</span>
+              </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {progress >= 100 && <CheckCircle2 size={18} className="text-green-500" />}
+              {progress >= 100 && <CheckCircle2 size={18} className="text-success-text" />}
               <button
                 type="button"
                 onClick={(e) => {
@@ -98,7 +114,7 @@ export default function FileUpload({ file, onChange, error }: Props) {
                   validateAndSet(null)
                   if (inputRef.current) inputRef.current.value = ''
                 }}
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-full p-1 text-outline hover:bg-surface-container hover:text-on-surface-variant"
                 aria-label="Remove file"
               >
                 <X size={16} />
@@ -108,15 +124,15 @@ export default function FileUpload({ file, onChange, error }: Props) {
         )}
       </div>
       {file && progress < 100 && (
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-container">
           <div
-            className="h-full rounded-full bg-brand-500 transition-all"
+            className="h-full rounded-[10px] bg-primary transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
       )}
       {(localError || error) && (
-        <p className="mt-2 text-sm font-medium text-red-600">{localError || error}</p>
+        <p id="resume-error" role="alert" className="mt-0.5 text-xs text-danger-text">{localError || error}</p>
       )}
     </div>
   )

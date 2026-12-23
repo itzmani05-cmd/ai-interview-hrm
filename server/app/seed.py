@@ -9,59 +9,48 @@ import logging
 
 from app.database import Database
 from app.data.job_roles_seed import JOB_ROLES
-from app.data.question_bank_seed import ANNOTATION_OPERATOR_QUESTIONS, DATA_ENTRY_AGENT_QUESTIONS
+from app.data.computer_question_bank import COMPUTER_QUESTIONS
+from app.data.round_question_bank import APTITUDE_QUESTIONS, ENGLISH_QUESTIONS
+from app.data.rounds import MCQ_BANKS
 from app.security import new_id
 
 logger = logging.getLogger(__name__)
 
 
 async def seed_job_roles(db: Database) -> None:
+    """Create the starter jobs once. HR edits them from the HRM, so never overwrite."""
     for role in JOB_ROLES:
-        await db.job_roles.update_one({"role_id": role["role_id"]}, {"$set": role}, upsert=True)
-    # Give older jobs explicit rules (new jobs added from the HRM already carry theirs).
-    from app.config import get_settings
-    from app.database import _get_pool
-
-    s = get_settings()
-    pool = await _get_pool()
-    await pool.execute(
-        'UPDATE screening."job_roles" SET '
-        '"assessment_questions" = COALESCE("assessment_questions", $1), '
-        '"assessment_duration_minutes" = COALESCE("assessment_duration_minutes", $2), '
-        '"pass_marks" = COALESCE("pass_marks", $3) '
-        'WHERE "assessment_questions" IS NULL OR "assessment_duration_minutes" IS NULL OR "pass_marks" IS NULL',
-        s.assessment_total_questions, s.assessment_duration_minutes, s.assessment_pass_marks,
-    )
-    logger.info("Seeded %d job roles.", len(JOB_ROLES))
+        if not await db.job_roles.find_one({"role_id": role["role_id"]}):
+            await db.job_roles.insert_one(role)
+    logger.info("Ensured %d starter job roles.", len(JOB_ROLES))
 
 
 async def _seed_question_set(db: Database, job_role_name: str, questions: list[tuple]) -> None:
-    existing_count = await db.question_banks.count_documents({"job_role": job_role_name})
-    if existing_count >= len(questions):
-        return
-
-    await db.question_banks.delete_many({"job_role": job_role_name})
-    docs = []
-    for topic, difficulty, question_text, options, correct_answer in questions:
-        docs.append(
-            {
-                "question_id": new_id("Q"),
-                "job_role": job_role_name,
-                "question": question_text,
-                "options": options,
-                "correct_answer": correct_answer,
-                "difficulty": difficulty,
-                "topic": topic,
-                "active": True,
-            }
-        )
+    """Adds whatever is missing. Existing questions keep their ids, so attempts under way still score."""
+    existing = await db.question_banks.find({"job_role": job_role_name}).to_list(length=None)
+    have = {(q["question"], q["correct_answer"]) for q in existing}
+    docs = [
+        {
+            "question_id": new_id("Q"),
+            "job_role": job_role_name,
+            "question": question_text,
+            "options": options,
+            "correct_answer": correct_answer,
+            "difficulty": difficulty,
+            "topic": topic,
+            "active": True,
+        }
+        for topic, difficulty, question_text, options, correct_answer in questions
+        if (question_text, correct_answer) not in have
+    ]
     await db.question_banks.insert_many(docs)
-    logger.info("Seeded %d questions for %s.", len(docs), job_role_name)
+    logger.info("Added %d questions for %s.", len(docs), job_role_name)
 
 
 async def seed_question_banks(db: Database) -> None:
-    await _seed_question_set(db, "Data Entry Agent", DATA_ENTRY_AGENT_QUESTIONS)
-    await _seed_question_set(db, "Annotation Operator", ANNOTATION_OPERATOR_QUESTIONS)
+    await _seed_question_set(db, MCQ_BANKS["english"], ENGLISH_QUESTIONS)
+    await _seed_question_set(db, MCQ_BANKS["aptitude"], APTITUDE_QUESTIONS)
+    await _seed_question_set(db, MCQ_BANKS["computer"], COMPUTER_QUESTIONS)
 
 
 async def _main() -> None:

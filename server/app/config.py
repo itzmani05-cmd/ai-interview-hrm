@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     resume_storage_path: str = "./storage/resumes"
     max_resume_size_mb: int = 5
 
+    # Keys the Aadhaar hash. Never change it, or returning candidates stop being recognised.
+    aadhaar_hash_secret: str = ""
+    retake_wait_months: int = 6
+
     # Screening
     screening_threshold: int = 60
 
