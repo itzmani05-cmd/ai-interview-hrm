@@ -1,9 +1,22 @@
-import { BookOpen, Brain, Headphones, Info, Keyboard, Monitor } from 'lucide-react'
+import {
+  BookOpen,
+  Brain,
+  CalendarDays,
+  FileText,
+  Headphones,
+  Info,
+  Keyboard,
+  LogIn,
+  Mail,
+  Monitor,
+  UserRound,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import client, { getApiErrorMessage } from '../api/client'
 import Footer from '../components/Footer'
 import Brand from '../components/Brand'
+import { ErrorNote } from '../components/kit'
 import { inputClass } from '../components/ui'
 import building from '../assets/loginBuilding.webp'
 import { setSession } from '../lib/session'
@@ -43,7 +56,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page auth-screen is-login relative flex h-full flex-col">
+    <div className="auth-page auth-screen is-tabbed is-login relative flex h-full flex-col">
       <header className="auth-header flex shrink-0 items-center justify-between gap-4">
         <Link to="/careers" aria-label="Careers home">
           <Brand fullLogo />
@@ -58,41 +71,46 @@ export default function LoginPage() {
         </nav>
       </header>
 
-      <div className="relative flex flex-1 flex-col justify-center">
+      <div className="auth-stage relative flex flex-1 flex-col justify-center">
         <div className="auth-scene" aria-hidden="true">
           <img src={building} alt="" width={476} height={695} decoding="async" />
         </div>
         <div className="auth-frame relative">
           <section className="auth-card relative flex w-full flex-col">
-            <h1 className="auth-title text-center">Candidate Login</h1>
+            <nav aria-label="Candidate access" className="auth-tabs grid grid-cols-2">
+              <Link to="/login" aria-current="page" className="auth-tab flex items-center justify-center">
+                <UserRound strokeWidth={1.9} className="shrink-0" aria-hidden="true" /> Candidate Login
+              </Link>
+              <Link to="/apply" className="auth-tab flex items-center justify-center">
+                <FileText strokeWidth={1.9} className="shrink-0" aria-hidden="true" /> Apply for a Role
+              </Link>
+            </nav>
+            <h1 className="auth-title text-center">Sign in to your assessment</h1>
             <p className="auth-subtitle text-center">
-              Enter your registered email and date of birth to access your assessment rounds.
+              Use the email and date of birth from your application
             </p>
             <div className="auth-body mx-auto w-full">
-              {error && (
-                <p role="alert" className="mb-3 rounded-control bg-danger-bg p-3 text-center text-sm text-danger-text">
-                  {error}
-                </p>
-              )}
               <form onSubmit={handleLogin} className="auth-form flex flex-col">
+                {error && <ErrorNote>{error}</ErrorNote>}
                 <div>
                   <label htmlFor="email" className="ui-label">Registered Email ID</label>
-                  <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={`mt-1.5 ${inputClass}`} />
+                  <div className="relative mt-1.5">
+                    <Mail size={18} aria-hidden="true" className="ui-field-icon pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
+                    <input id="email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} pl-10`} />
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="dob" className="ui-label">Date of Birth</label>
-                  <input id="dob" type="date" required value={dob} onChange={(e) => setDob(e.target.value)} className={`mt-1.5 ${inputClass}`} />
+                  <div className="relative mt-1.5">
+                    <CalendarDays size={18} aria-hidden="true" className="ui-field-icon pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
+                    <input id="dob" type="date" autoComplete="bday" required value={dob} onChange={(e) => setDob(e.target.value)} className={`${inputClass} pl-10`} />
+                  </div>
                 </div>
-                <button type="submit" disabled={loading} className="ui-btn-cta ui-btn-arrow mt-1 flex w-full items-center justify-center gap-2 disabled:opacity-80">
+                <button type="submit" disabled={loading} className="ui-btn-cta mt-1 flex w-full items-center justify-center gap-2 disabled:opacity-80">
+                  <LogIn size={20} aria-hidden="true" />
                   {loading ? 'Logging in...' : 'Login'}
                 </button>
               </form>
-              <p className="auth-small mt-4 text-center text-on-surface-variant">
-                New here?{' '}
-                <Link to="/apply" className="auth-link">
-                  Apply for a role
-                </Link>
-              </p>
             </div>
           </section>
 
@@ -104,7 +122,6 @@ export default function LoginPage() {
               </span>
             </h2>
             <p className="auth-tagline">One step at a time.</p>
-            <p className="auth-intro">Pass each round to move on to the next.</p>
             <ul className="auth-features grid w-full grid-cols-1 text-left sm:grid-cols-2">
               {ROUNDS.map(({ icon: Icon, name, text }) => (
                 <li key={name} className="auth-feature flex items-start">

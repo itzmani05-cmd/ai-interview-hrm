@@ -1,9 +1,9 @@
-import { AlertTriangle, CheckCircle2, Clock, ListChecks, Target } from 'lucide-react'
+import { AlertTriangle, BriefcaseBusiness, CheckCircle2, Clock, ListChecks, Route } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import client, { getApiErrorMessage } from '../api/client'
-import Footer from '../components/Footer'
-import Navbar from '../components/Navbar'
+import { ErrorNote, PageHeader, PageShell, Panel, RoundSteps, Tile } from '../components/kit'
+import { requestFullscreen } from '../hooks/useViolationMonitor'
 import { isLoggedIn } from '../lib/session'
 import type { InstructionsOut } from '../types'
 
@@ -46,6 +46,7 @@ export default function InstructionsPage() {
     setStarting(true)
     setError(null)
     try {
+      await requestFullscreen()
       await navigate('/assessment', { state: { fromInstructions: true } })
     } catch (err) {
       setError(getApiErrorMessage(err, 'Could not start the assessment.'))
@@ -56,13 +57,9 @@ export default function InstructionsPage() {
 
   if (error) {
     return (
-      <div className="app-panel flex min-h-full flex-col">
-        <Navbar />
-        <main className="flex flex-1 items-center justify-center p-6">
-          <p className="rounded-lg bg-danger-bg p-4 text-sm text-danger-text">{error}</p>
-        </main>
-        <Footer />
-      </div>
+      <PageShell narrow>
+        <ErrorNote>{error}</ErrorNote>
+      </PageShell>
     )
   }
 
@@ -71,85 +68,65 @@ export default function InstructionsPage() {
   // Every round is finished (or one was failed): the result page has the detail.
   if (!data.round) return <Navigate to="/result" replace />
 
-  return (
-    <div className="app-panel flex min-h-full flex-col">
-      <Navbar />
-      <main className="flex-1 px-5 py-14">
-        <div className="mx-auto max-w-3xl">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-on-surface sm:text-3xl">{data.round_label} Round</h1>
-            <p className="mt-2 text-sm text-on-surface-variant">
-              Welcome, {data.candidate_name}. Please read carefully before you begin.
-            </p>
-          </div>
+  const tiles = [
+    { icon: BriefcaseBusiness, label: 'Job Role', value: data.job_role },
+    { icon: Clock, label: 'Duration', value: `${data.duration_minutes} min` },
+    ...(data.round === 'typing'
+      ? [
+          { icon: ListChecks, label: 'Minimum speed', value: `${data.min_wpm} WPM` },
+          { icon: CheckCircle2, label: 'Minimum accuracy', value: `${data.min_accuracy}%` },
+        ]
+      : [
+          { icon: ListChecks, label: 'Questions', value: String(data.total_questions) },
+          { icon: CheckCircle2, label: 'Passing Marks', value: `${data.passing_marks}/${data.total_questions}` },
+        ]),
+  ]
 
-          <ol className="mt-6 flex flex-wrap justify-center gap-2">
-            {data.rounds.map((r, index) => (
-              <li
-                key={r.round}
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${
-                  r.round === data.round
-                    ? 'border-primary bg-primary text-white'
-                    : r.status === 'PASSED'
-                      ? 'border-success bg-success-bg text-success-text'
-                      : 'border-border-base bg-surface-container-lowest text-on-surface-variant'
-                }`}
-              >
-                {index + 1}. {r.label}
-                {r.status === 'PASSED' && ' ✓'}
+  return (
+    <PageShell>
+      <PageHeader
+        title={`${data.round_label} Round`}
+        subtitle={`Welcome, ${data.candidate_name}. Please read carefully before you begin.`}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <Tile key={tile.label} {...tile} />
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Panel icon={AlertTriangle} title="Round Rules" subtitle="Breaking a rule can end your assessment.">
+          <ol className="space-y-2.5">
+            {buildRules(data).map((rule, index) => (
+              <li key={rule} className="flex items-start gap-3 text-sm text-ink-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-bold text-accent-text">
+                  {index + 1}
+                </span>
+                {rule}
               </li>
             ))}
           </ol>
+        </Panel>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {[
-              { icon: Target, label: 'Job Role', value: data.job_role },
-              { icon: Clock, label: 'Duration', value: `${data.duration_minutes} min` },
-              ...(data.round === 'typing'
-                ? [
-                    { icon: ListChecks, label: 'Minimum speed', value: `${data.min_wpm} WPM` },
-                    { icon: CheckCircle2, label: 'Minimum accuracy', value: `${data.min_accuracy}%` },
-                  ]
-                : [
-                    { icon: ListChecks, label: 'Questions', value: String(data.total_questions) },
-                    { icon: CheckCircle2, label: 'Passing Marks', value: `${data.passing_marks}/${data.total_questions}` },
-                  ]),
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-xl border border-border-base bg-surface-container-lowest p-4 text-center">
-                <stat.icon className="mx-auto text-primary" size={18} />
-                <p className="mt-2 text-sm font-bold text-on-surface">{stat.value}</p>
-                <p className="text-xs text-on-surface-variant">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 rounded-surface border border-warning bg-warning-bg p-6">
-            <div className="flex items-center gap-2 text-warning-text">
-              <AlertTriangle size={18} />
-              <h2 className="text-sm font-bold">Round Rules</h2>
-            </div>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-warning-text">
-              {buildRules(data).map((rule) => (
-                <li key={rule}>{rule}</li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="mt-8 text-center">
+        <Panel icon={Route} title="Your Rounds" subtitle="Pass each round to open the next.">
+          <RoundSteps rounds={data.rounds} current={data.round} />
+          <div className="mt-auto pt-5">
             <button
+              type="button"
               onClick={handleStart}
               disabled={starting}
-              className="ui-btn-cta ui-btn-arrow inline-flex items-center justify-center gap-2 px-7 text-sm"
+              aria-busy={starting}
+              className="ui-btn-cta ui-btn-arrow flex w-full items-center justify-center gap-2 px-7 text-sm"
             >
-              {starting ? 'Preparing...' : data.in_progress ? 'RESUME ROUND' : 'START ROUND'}
+              {starting ? 'Preparing...' : data.in_progress ? 'Resume Round' : 'Start Round'}
             </button>
-            <p className="mt-3 text-xs text-outline">
+            <p className="mt-2.5 text-center text-xs text-ink-3">
               Clicking Start will request full-screen mode. The timer begins only after you start.
             </p>
           </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+        </Panel>
+      </div>
+    </PageShell>
   )
 }

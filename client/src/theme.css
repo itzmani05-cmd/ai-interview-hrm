@@ -1,5 +1,5 @@
 /*
- * BIGWIGS WorkOS theme. Imported after index.css (see main.tsx).
+ * BIGWIGS WorkOS theme, copied from the HRM (client/src/theme.css). Keep in step with it. Imported after index.css (see main.tsx).
  *
  * 1. The brand palette.
  * 2. The app's own tokens, pointed at that palette (index.css turns them into Tailwind colours).
@@ -11,94 +11,100 @@
 
 /* ============ 1 · Brand palette (light) ============ */
 :root {
-  --primary: #1e4fd8; /* royal blue: buttons, active tabs, links */
-  --primary-dark: #1539a8; /* hover */
-  --primary-light: #e8eeff; /* active menu bg, chips, selected rows */
-  --accent-violet: #7c3aed; /* gradient end, highlights */
-  --gradient-btn: linear-gradient(90deg, #1e4fd8 0%, #6d3aed 100%);
-  --navy: #0b1b4a; /* sidebar bg, headings */
-  --navy-2: #13286b; /* sidebar hover / bottom wave */
-  --bg-page: #f3f6ff;
-  --bg-gradient: linear-gradient(180deg, #eef3ff 0%, #f7f5ff 100%);
+  --primary: #0645e0; /* vivid royal blue: buttons, active tabs, links */
+  --primary-dark: #0036b8; /* hover */
+  --primary-light: #e2eaff; /* active menu bg, chips, selected rows */
+  --accent-violet: #5b2be0; /* gradient end, highlights */
+  --navy: #001245; /* sidebar bg, headings */
+  --navy-2: #061858; /* sidebar hover / bottom wave */
+  --bg-page: #ecf0ff;
+  --bg-gradient: linear-gradient(180deg, #eaf0ff 0%, #e6e7fc 100%);
   --card: #ffffff;
-  --border: #e3e8f4;
-  --text: #0f1a3c;
-  --text-muted: #64708a; /* labels, helper text */
-  --success: #16a34a;
-  --success-bg: #dcfce7;
-  --warning: #d97706;
-  --warning-bg: #fef3c7;
-  --danger: #dc2626;
-  --danger-bg: #fee2e2;
-  --info-bg: #eef2ff;
+  --border: #dce3f6;
+  --text: #0a1440;
+  --text-muted: #55608a; /* labels, helper text */
+  --success: #12913c;
+  --success-bg: #daf7e0;
+  --warning: #f59a0b;
+  --warning-bg: #ffefd0;
+  --danger: #e31b23;
+  --danger-bg: #ffe3e3;
+  --info-bg: #e6edff;
 
   /* ============ 2 · App tokens ============ */
   --heading: var(--navy);
 
   /* Surfaces */
   --bg-surface: var(--card);
-  --bg-subtle: #f7f9ff; /* table headers, footers, inner boxes */
-  --bg-muted: #f1f4fb; /* search, segmented track */
-  --bg-hover: #f7f9ff;
+  --bg-subtle: #f4f6ff; /* table headers, footers, inner boxes */
+  --bg-muted: #eaeefb; /* search, segmented track */
+  --bg-hover: #f2f5ff;
   --bg-panel: var(--info-bg);
 
   /* Borders */
   --border-soft: var(--border);
-  --border-row: #ebeffa;
+  --border-row: #e6ebfa;
 
   /* Text */
-  --text-2: #2b3658;
-  --text-3: #4a5578;
-  --text-disabled: #8892ab;
+  --text-2: #1d2856;
+  --text-3: #414d78;
+  --text-disabled: #8089ad;
 
   /* Brand */
   --accent: var(--primary);
   --accent-hover: var(--primary-dark);
   --accent-text: var(--primary);
   --accent-tint: var(--primary-light);
-  --accent-tint-2: #f4f7ff;
+  --accent-tint-2: #f1f5ff;
   --accent-on-tint: var(--primary-dark);
-  --accent-border: #c3d2fa;
+  --accent-border: #b4c8ff;
   --on-accent: #ffffff;
-  --focus-ring: 0 0 0 3px rgba(30, 79, 216, 0.15);
+  --focus-ring: 0 0 0 3px rgba(6, 69, 224, 0.16);
 
   /* Status. The text shades are one step darker than the fills so small text passes 4.5:1. */
-  --success-fg: #15803d;
+  --success-fg: #0d6e2d;
   --success-dot: var(--success);
-  --warning-fg: #b45309;
+  --warning-fg: #9a4a00;
   --warning-dot: var(--warning);
-  --danger-fg: #b91c1c;
+  --danger-fg: #b3121a;
   --danger-dot: var(--danger);
-  --info-fg: #1d4ed8;
+  --info-fg: #0640cf;
   --info-dot: var(--primary);
-  --neutral-bg: #f1f5f9;
-  --neutral-fg: #556176;
-  --neutral-dot: #94a3b8;
+  /* Calendar items: holidays use the status colours, these two have their own. */
+  --event-bg: #ece4ff;
+  --event-fg: #5a1fc4;
+  --event-dot: #7c2ee6;
+  --birthday-bg: #ffe6f4;
+  --birthday-fg: #a5146b;
+  --birthday-dot: #f472b6;
+  --neutral-bg: #edf0fa;
+  --neutral-fg: #4c5880;
+  --neutral-dot: #8e99bd;
   --badge: var(--danger);
 
   /* Charts */
-  --chart-1: var(--primary);
-  --chart-2: #8ca6f2;
-  --chart-3: #dbe4fd;
+  --chart-1: #2f80fa;
+  --chart-2: #8fb8ff;
+  --chart-3: #d6e4ff;
   --chart-4: var(--success);
   --chart-5: var(--warning);
   --chart-6: var(--danger);
-  --chart-track: #edf1fb;
+  --chart-track: #e8edfd;
 
   /* Overlays */
-  --scrim: #0b1230;
+  --scrim: #000c33;
   --skeleton-glint: rgb(255 255 255 / 0.85);
 
   /* Shape and elevation */
   --radius-control: 10px;
   --radius-surface: 16px;
-  --shadow-card: 0 4px 20px rgba(30, 79, 216, 0.06);
-  --shadow-button: 0 6px 16px rgba(30, 79, 216, 0.25);
+  --shadow-card: 0 4px 20px rgba(6, 40, 150, 0.07);
+  --shadow-button: 0 6px 16px rgba(6, 69, 224, 0.26);
 
   /* Soft blurred shapes in the page corners */
   --page-shapes:
-    radial-gradient(38rem 26rem at 100% 0%, rgba(124, 58, 237, 0.09), transparent 70%),
-    radial-gradient(42rem 30rem at 0% 100%, rgba(30, 79, 216, 0.09), transparent 70%),
+    radial-gradient(38rem 26rem at 100% 0%, rgba(91, 43, 224, 0.09), transparent 70%),
+    radial-gradient(42rem 30rem at 0% 100%, rgba(6, 69, 224, 0.09), transparent 70%),
     radial-gradient(26rem 20rem at 0% 0%, rgba(96, 165, 250, 0.1), transparent 70%);
 }
 
@@ -106,34 +112,34 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --primary: #3b66e0; /* white text still passes 4.5:1 */
-  --primary-dark: #3159cf;
-  --primary-light: rgba(76, 122, 245, 0.2);
-  --bg-page: #090e22;
-  --bg-gradient: linear-gradient(180deg, #0a1026 0%, #0d0f26 100%);
-  --card: #111936;
-  --border: #25305a;
+  --primary: #2b5ff0; /* white text still passes 4.5:1 */
+  --primary-dark: #1f50dd;
+  --primary-light: rgba(63, 114, 255, 0.22);
+  --bg-page: #020a26;
+  --bg-gradient: linear-gradient(180deg, #030c2c 0%, #0a0b2e 100%);
+  --card: #0a1640;
+  --border: #1f2f68;
   --text: #eef2ff;
-  --text-muted: #97a3c6;
+  --text-muted: #98a5d0;
   --success-bg: rgba(22, 163, 74, 0.18);
   --warning-bg: rgba(217, 119, 6, 0.18);
   --danger-bg: rgba(220, 38, 38, 0.2);
-  --info-bg: rgba(76, 122, 245, 0.16);
+  --info-bg: rgba(63, 114, 255, 0.17);
 
   --heading: #f4f6ff;
-  --bg-subtle: #162044;
-  --bg-muted: #182248;
-  --bg-hover: #172145;
-  --border-row: #1d2750;
+  --bg-subtle: #0f1d4e;
+  --bg-muted: #122155;
+  --bg-hover: #111f51;
+  --border-row: #17265c;
   --text-2: #d3d9ee;
   --text-3: #b3bcda;
-  --text-disabled: #66719a;
+  --text-disabled: #6675a6;
 
   --accent-text: #9db6ff;
-  --accent-tint-2: rgba(76, 122, 245, 0.1);
+  --accent-tint-2: rgba(63, 114, 255, 0.11);
   --accent-on-tint: #c3d2ff;
   --accent-border: rgba(157, 182, 255, 0.35);
-  --focus-ring: 0 0 0 3px rgba(76, 122, 245, 0.4);
+  --focus-ring: 0 0 0 3px rgba(63, 114, 255, 0.42);
 
   --success-fg: #6fd39a;
   --success-dot: #34c474;
@@ -143,18 +149,24 @@
   --danger-dot: #f05252;
   --info-fg: #9db6ff;
   --info-dot: #6c92ff;
-  --neutral-bg: #222c55;
+  --event-bg: rgba(139, 92, 246, 0.24);
+  --event-fg: #cdb8ff;
+  --event-dot: #a37bff;
+  --birthday-bg: rgba(236, 72, 153, 0.22);
+  --birthday-fg: #ffb3da;
+  --birthday-dot: #f472b6;
+  --neutral-bg: #1b2a60;
   --neutral-fg: #c8d0ea;
   --neutral-dot: #6a769f;
   --badge: #ef4444;
 
-  --chart-1: #6c92ff;
-  --chart-2: #4560b8;
-  --chart-3: #27346a;
+  --chart-1: #4a90ff;
+  --chart-2: #3760c4;
+  --chart-3: #1d3377;
   --chart-4: #34c474;
   --chart-5: #f2a33a;
   --chart-6: #f05252;
-  --chart-track: #1c2650;
+  --chart-track: #152458;
 
   --scrim: #000000;
   --skeleton-glint: rgb(255 255 255 / 0.07);
@@ -383,7 +395,7 @@ body {
 }
 
 .app-sidebar .app-brand :is(.app-brand-company, .app-brand-product) {
-  color: #0b1b4a;
+  color: #001245;
 }
 
 .app-sidebar .app-brand .app-brand-company,
@@ -467,30 +479,36 @@ body {
   background: var(--primary-light);
 }
 
-@media (max-width: 1359px) {
-  .app-tracking-text {
-    display: none;
-  }
-}
-
 @media (min-width: 1200px) {
   .app-account-text {
     display: block;
   }
 }
 
+/* ---- Chat: today's holiday and birthday greeting ---- */
+.chat-celebration {
+  border-color: var(--accent-border);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      color-mix(in srgb, var(--accent-violet) 12%, transparent)
+    ),
+    var(--card);
+}
+
 /* ---- Sidebar ---- */
 .app-sidebar {
-  --color-sidebar-text: #c9d3f0;
+  --color-sidebar-text: #dfe6fb;
   --color-sidebar-text-strong: #ffffff;
-  --color-sidebar-muted: #93a3d4;
+  --color-sidebar-muted: #a9b7e6;
   --color-sidebar-hover: rgba(255, 255, 255, 0.08);
   --color-sidebar-active: var(--primary);
   --color-sidebar-accent: #ffffff;
   --color-sidebar-border: rgba(255, 255, 255, 0.12);
 
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170' preserveAspectRatio='none'%3E%3Cpath d='M0 62C50 20 96 34 140 74s74 42 100 10v86H0z' fill='%231e4fd8' fill-opacity='.35'/%3E%3Cpath d='M0 104c58-30 104-4 148 22s66 18 92 2v42H0z' fill='%236d3aed' fill-opacity='.3'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170' preserveAspectRatio='none'%3E%3Cpath d='M0 62C50 20 96 34 140 74s74 42 100 10v86H0z' fill='%23062a9e' fill-opacity='.8'/%3E%3Cpath d='M0 104c58-30 104-4 148 22s66 18 92 2v42H0z' fill='%233a30c0' fill-opacity='.85'/%3E%3C/svg%3E")
       left bottom / 100% 170px no-repeat,
     linear-gradient(180deg, var(--navy) 62%, var(--navy-2) 100%);
 }
@@ -500,9 +518,9 @@ body {
 }
 
 /*
- * Every page fits on one screen: rows share the spare height as padding above and below each
- * name, and give it up again as the window gets shorter. The list can still be scrolled on a
- * very low screen, such as a phone held sideways, without showing a bar.
+ * Every page fits on one screen: spare height goes to the rows first, up to a limit, then to the
+ * space above each section name, so a short list still reaches down the sidebar. Rows shrink as
+ * the window gets shorter. The list can still be scrolled on a very low screen, such as a phone held sideways, without showing a bar.
  */
 .app-sidebar nav {
   gap: 2px;
@@ -519,20 +537,23 @@ body {
 }
 
 .app-sidebar .rail-item {
-  flex: 1 1 46px;
+  flex: 4 1 40px;
   min-height: 26px;
-  max-height: 62px;
+  max-height: 50px;
   padding-block: 1px;
 }
 
 /* Company Setup sits outside the list, so it takes a set height. */
 .app-sidebar > div:last-child .rail-item {
   flex: none;
-  height: 46px;
+  height: 40px;
 }
 
 .app-nav-label {
-  flex-shrink: 0;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: flex-end;
+  max-height: 76px;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -560,6 +581,7 @@ body {
 
 @media (max-height: 679px) {
   .app-sidebar .app-nav-label {
+    flex: none;
     height: 1px;
     margin: 3px 10px;
     padding: 0;
@@ -620,19 +642,19 @@ body {
   background: var(--bg-hover);
 }
 
-/* Main call to action: blue-to-violet gradient; .ui-btn-arrow adds the trailing arrow. */
+/* Main call to action: the same blue as every primary button; .ui-btn-arrow adds the trailing arrow. */
 .ui-btn-cta {
   min-height: 44px;
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--gradient-btn);
+  background: var(--primary);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(30, 79, 216, 0.2);
+  box-shadow: 0 4px 12px rgba(6, 69, 224, 0.2);
 }
 
 .ui-btn-cta:not(:disabled):hover {
-  filter: brightness(0.93);
+  background: var(--primary-dark);
   box-shadow: var(--shadow-button);
 }
 
@@ -681,9 +703,9 @@ input:is([type='checkbox'], [type='radio']) {
   accent-color: var(--primary);
 }
 
-/* ---- Tabs (pill style) ---- */
+/* ---- Tabs: a segmented track (.ui-tabs) inside toolbars, a page tab bar (.ui-tabbar) under titles ---- */
 .ui-tabs {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-row);
   background: color-mix(in srgb, var(--primary-light) 60%, var(--card));
 }
 
@@ -697,38 +719,40 @@ input:is([type='checkbox'], [type='radio']) {
 
 .ui-tab:is([aria-selected='true'], [aria-pressed='true']) .ui-tab-count {
   background: #ffffff;
-  color: #1539a8;
+  color: #0036b8;
 }
 
 .ui-tabbar {
-  gap: 8px;
-  border-bottom: 0;
-  padding-block: 2px;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  border: 1px solid var(--border-row);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
 }
 
 .ui-tabbar-tab {
+  min-height: 40px;
   margin-bottom: 0;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--text-3);
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .ui-tabbar-tab:hover {
-  background: var(--primary-light);
   color: var(--accent-text);
 }
 
 .ui-tabbar-tab:is([aria-selected='true'], [aria-current='page']),
 .ui-tabbar-tab:is([aria-selected='true'], [aria-current='page']):hover {
-  border-color: var(--primary);
   background: var(--primary);
   color: #ffffff;
 }
 
 .ui-tabbar-tab[aria-selected='true'] .ui-tab-count {
   background: #ffffff;
-  color: #1539a8;
+  color: #0036b8;
 }
 
 /* Hand-made tab bars (inside a .ui-tabs track) share the active pill. */
@@ -740,7 +764,7 @@ input:is([type='checkbox'], [type='radio']) {
 
 .ui-segment[aria-selected='true'] .ui-tab-count {
   background: #ffffff;
-  color: #1539a8;
+  color: #0036b8;
 }
 
 /* ---- Status pills ---- */
@@ -794,25 +818,6 @@ input:is([type='checkbox'], [type='radio']) {
 }
 
 /* ---- Summary strip: one white card ---- */
-.stat-strip {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-surface);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-.stat-label {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--heading);
-}
-
 /* ---- Menus and the notifications panel ---- */
 .ui-dropdown {
   border-radius: 14px;
@@ -858,7 +863,7 @@ input:is([type='checkbox'], [type='radio']) {
   background:
     radial-gradient(48rem 34rem at 4% 12%, rgba(96, 165, 250, 0.3), transparent 70%),
     radial-gradient(40rem 30rem at 55% 8%, rgba(147, 197, 253, 0.22), transparent 70%),
-    radial-gradient(44rem 34rem at 100% 100%, rgba(124, 58, 237, 0.14), transparent 70%), var(--bg-gradient);
+    radial-gradient(44rem 34rem at 100% 100%, rgba(91, 43, 224, 0.14), transparent 70%), var(--bg-gradient);
 }
 
 /*
@@ -922,8 +927,8 @@ input:is([type='checkbox'], [type='radio']) {
 }
 
 .auth-help-link.is-primary:hover {
-  border-color: #0b1b5e;
-  background: #0b1b5e;
+  border-color: #001a5c;
+  background: #001a5c;
   color: #ffffff;
 }
 
@@ -975,16 +980,16 @@ input:is([type='checkbox'], [type='radio']) {
   border-radius: 24px;
   background: color-mix(in srgb, var(--card) 94%, transparent);
   padding: 20px;
-  box-shadow: 0 20px 50px rgba(30, 79, 216, 0.16);
+  box-shadow: 0 20px 50px rgba(6, 69, 224, 0.16);
   backdrop-filter: blur(16px);
 }
 
 .auth-tabs {
   gap: 4px;
   margin-bottom: 22px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--primary-light);
-  padding: 5px;
+  padding: 4px;
 }
 
 .auth-tab {
@@ -1022,13 +1027,8 @@ input:is([type='checkbox'], [type='radio']) {
 }
 
 .auth-tab[aria-current='page'] {
-  background: #0b1b5e;
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(11, 27, 94, 0.28);
-}
-
-:root[data-theme='dark'] .auth-tab[aria-current='page'] {
   background: var(--primary);
+  color: #ffffff;
 }
 
 .auth-title {
@@ -1070,8 +1070,6 @@ input:is([type='checkbox'], [type='radio']) {
 
 .auth-card :is(a, button).ui-btn-cta {
   min-height: 50px;
-  border-radius: 999px;
-  background: #0a3cc2;
   font-size: 17px;
   font-weight: 700;
 }
@@ -1138,7 +1136,7 @@ input:is([type='checkbox'], [type='radio']) {
   inset: -0.2em -17% -0.3em -3%;
   z-index: -1;
   pointer-events: none;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 177' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%236f9be0'/><stop offset='1' stop-color='%231a3ca6'/></linearGradient></defs><path fill='url(%23g)' d='M333 1C468 12 550 52 544 94C536 147 348 180 178 172C78 168 18 152 0 130C63 159 228 169 358 157C483 142 532 110 524 82C516 48 440 20 333 1Z'/></svg>")
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 177' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%236f9be0'/><stop offset='1' stop-color='%230645e0'/></linearGradient></defs><path fill='url(%23g)' d='M333 1C468 12 550 52 544 94C536 147 348 180 178 172C78 168 18 152 0 130C63 159 228 169 358 157C483 142 532 110 524 82C516 48 440 20 333 1Z'/></svg>")
     center / 100% 100% no-repeat;
 }
 
@@ -1175,7 +1173,7 @@ input:is([type='checkbox'], [type='radio']) {
   border-radius: var(--radius-surface);
   background: color-mix(in srgb, var(--card) 88%, transparent);
   padding: 18px;
-  box-shadow: 0 8px 24px rgba(30, 79, 216, 0.1);
+  box-shadow: 0 8px 24px rgba(6, 69, 224, 0.1);
 }
 
 .auth-feature::after {
@@ -1530,13 +1528,13 @@ input:is([type='checkbox'], [type='radio']) {
 
 .setup-pill {
   margin-bottom: 16px;
-  border-radius: 999px;
-  background: var(--gradient-btn);
+  border-radius: var(--radius-control);
+  background: var(--primary-light);
   padding: 6px 14px;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
-  color: #ffffff;
+  color: var(--accent-on-tint);
 }
 
 /* Vertical progress: 28px circles joined by a line that turns green when a step is done. */

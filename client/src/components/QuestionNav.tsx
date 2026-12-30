@@ -1,3 +1,6 @@
+import { LayoutGrid } from 'lucide-react'
+import { Panel } from './kit'
+
 interface Props {
   totalQuestions: number
   currentIndex: number
@@ -5,6 +8,12 @@ interface Props {
   questionIds: string[]
   onJump: (index: number) => void
 }
+
+const LEGEND = [
+  { label: 'Current', swatch: 'bg-accent' },
+  { label: 'Answered', swatch: 'bg-success-bg border border-success-dot' },
+  { label: 'Unanswered', swatch: 'bg-subtle border border-border-base' },
+]
 
 export default function QuestionNav({
   totalQuestions,
@@ -16,27 +25,30 @@ export default function QuestionNav({
   const answeredCount = answeredQuestionIds.size
 
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-4">
-      <div className="mb-3 flex items-center justify-between text-xs font-medium text-on-surface-variant">
-        <span>Progress</span>
-        <span>
-          {answeredCount}/{totalQuestions} answered
-        </span>
+    <Panel icon={LayoutGrid} title="Questions" meta={`${answeredCount}/${totalQuestions} answered`}>
+      <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
+        <div
+          className="h-full rounded-full bg-accent transition-[width]"
+          style={{ width: `${totalQuestions ? (answeredCount / totalQuestions) * 100 : 0}%` }}
+        />
       </div>
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-2">
         {questionIds.map((qid, idx) => {
           const isAnswered = answeredQuestionIds.has(qid)
           const isCurrent = idx === currentIndex
           return (
             <button
               key={qid}
+              type="button"
               onClick={() => onJump(idx)}
-              className={`flex h-9 w-9 items-center justify-center rounded-lg text-xs font-semibold transition ${
+              aria-current={isCurrent ? 'step' : undefined}
+              aria-label={`Question ${idx + 1}, ${isAnswered ? 'answered' : 'unanswered'}`}
+              className={`flex h-10 items-center justify-center rounded-control border text-xs font-semibold tabular-nums ${
                 isCurrent
-                  ? 'bg-primary text-white ring-2 ring-primary ring-offset-2'
+                  ? 'border-accent bg-accent text-on-accent'
                   : isAnswered
-                    ? 'bg-primary/15 text-primary'
-                    : 'bg-surface-container text-on-surface-variant'
+                    ? 'border-success-dot bg-success-bg text-success-fg'
+                    : 'border-border-base bg-subtle text-ink-2 hover:border-accent-border'
               }`}
             >
               {idx + 1}
@@ -44,17 +56,13 @@ export default function QuestionNav({
           )
         })}
       </div>
-      <div className="mt-4 space-y-1.5 text-xs text-on-surface-variant">
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-primary/15" /> Answered
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-surface-container" /> Unanswered
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-primary" /> Current
-        </div>
-      </div>
-    </div>
+      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-3">
+        {LEGEND.map(({ label, swatch }) => (
+          <li key={label} className="flex items-center gap-2">
+            <span className={`size-3.5 rounded ${swatch}`} aria-hidden="true" /> {label}
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }

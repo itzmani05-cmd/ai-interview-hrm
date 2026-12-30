@@ -1,5 +1,5 @@
 /** The HRM's footer: product and version, copyright, and how to get help. */
-const APP_VERSION = '1.1'
+const APP_VERSION = '1.1.1'
 
 export default function Footer() {
   return (

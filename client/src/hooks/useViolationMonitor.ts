@@ -45,9 +45,16 @@ export function useViolationMonitor(active: boolean, onViolation: (type: string)
   }, [active, onViolation])
 }
 
-export async function requestFullscreen(element: HTMLElement) {
-  if (element.requestFullscreen) {
-    await element.requestFullscreen()
+/**
+ * Puts the whole page in full screen, so it lasts across route changes. Browsers only allow this
+ * from a click. If it is refused or unsupported (iPhones), the assessment goes ahead without it.
+ */
+export async function requestFullscreen() {
+  if (document.fullscreenElement) return
+  try {
+    await document.documentElement.requestFullscreen?.()
+  } catch {
+    // Refused by the browser or the user.
   }
 }
 

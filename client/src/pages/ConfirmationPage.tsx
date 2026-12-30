@@ -1,9 +1,7 @@
-import { buttonClass } from '../components/ui'
-import { motion } from 'framer-motion'
 import { CheckCircle2 } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import Footer from '../components/Footer'
-import Navbar from '../components/Navbar'
+import { IconBadge, PageShell } from '../components/kit'
+import { buttonClass } from '../components/ui'
 import type { ApplicationConfirmation } from '../types'
 
 function readSaved(): ApplicationConfirmation | undefined {
@@ -21,62 +19,51 @@ export default function ConfirmationPage() {
 
   if (!data) return <Navigate to="/apply" replace />
 
+  const details = [
+    ['Candidate Name', data.candidate_name],
+    ['Application ID', data.application_id],
+    ['Job Role', data.job_role],
+  ]
+
   return (
-    <div className="app-panel flex min-h-full flex-col">
-      <Navbar />
-      <main className="flex flex-1 items-center justify-center px-5 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="w-full max-w-lg rounded-surface border border-border-base bg-surface-container-lowest p-8 text-center shadow-sm"
-        >
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success-bg text-success-text">
-            <CheckCircle2 size={32} />
+    <PageShell narrow>
+      <section className="ui-card anim-pop overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest">
+        <header className="flex items-center gap-3 border-b border-border-row px-5 py-4">
+          <IconBadge icon={CheckCircle2} tone="success" />
+          <div className="min-w-0">
+            <h1>Application submitted</h1>
+            <p className="text-sm text-ink-3">We have received your details and resume.</p>
           </div>
-          <h1 className="mt-5 text-xl font-bold text-on-surface">
-            Your application has been submitted successfully!
-          </h1>
+        </header>
 
-          <div className="mt-6 space-y-2 rounded-xl bg-surface-container-low p-5 text-left text-sm">
-            <div className="flex justify-between">
-              <span className="text-on-surface-variant">Candidate Name</span>
-              <span className="font-semibold text-on-surface">{data.candidate_name}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-on-surface-variant">Application ID</span>
-              <span className="font-semibold text-on-surface">{data.application_id}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-on-surface-variant">Job Role</span>
-              <span className="font-semibold text-on-surface">{data.job_role}</span>
-            </div>
-          </div>
+        <div className="px-5 py-4">
+          <dl className="divide-y divide-border-row rounded-control border border-border-row bg-subtle px-4 text-sm">
+            {details.map(([label, value]) => (
+              <div key={label} className="flex flex-wrap justify-between gap-x-4 py-2.5">
+                <dt className="text-ink-3">{label}</dt>
+                <dd className="min-w-0 font-semibold break-words text-on-surface">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
-          <p className="mt-6 text-sm leading-relaxed text-on-surface-variant">
+          <p className="mt-4 text-sm text-ink-3">
             {data.screening_enabled === false
               ? 'You can take the assessment now. Sign in with your registered email address and date of birth.'
               : 'Your resume is being reviewed by our AI-powered recruitment system. You will receive an update regarding your application through your registered email address.'}
           </p>
+        </div>
 
+        <footer className="flex flex-wrap justify-end gap-3 border-t border-border-row bg-subtle px-5 py-3">
+          <Link to="/" className={buttonClass(data.screening_enabled === false ? 'secondary' : 'primary')}>
+            Return to Home
+          </Link>
           {data.screening_enabled === false && (
-            <Link
-              to="/login"
-              className="ui-btn-cta ui-btn-arrow inline-flex items-center justify-center gap-2 px-7 text-sm mr-3 mt-7"
-            >
+            <Link to="/login" className={buttonClass('primary')}>
               Start Assessment
             </Link>
           )}
-
-          <Link
-            to="/"
-            className={`${buttonClass('primary')} mt-7`}
-          >
-            Return to Home
-          </Link>
-        </motion.div>
-      </main>
-      <Footer />
-    </div>
+        </footer>
+      </section>
+    </PageShell>
   )
 }

@@ -1,9 +1,11 @@
 import { buttonClass } from '../components/ui'
 import axios from 'axios'
+import { ChevronLeft, ChevronRight, Clock, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import client, { getApiErrorMessage } from '../api/client'
 import Brand from '../components/Brand'
+import { Dialog, ErrorNote } from '../components/kit'
 import QuestionNav from '../components/QuestionNav'
 import ViolationModal from '../components/ViolationModal'
 import { useCountdown } from '../hooks/useCountdown'
@@ -16,8 +18,6 @@ const MAX_VIOLATIONS = 2
 
 export default function AssessmentPage() {
   const navigate = useNavigate()
-  const containerRef = useRef<HTMLDivElement>(null)
-
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [attemptId, setAttemptId] = useState<string | null>(null)
@@ -50,13 +50,6 @@ export default function AssessmentPage() {
     bootedRef.current = true
 
     const boot = async () => {
-      try {
-        if (containerRef.current) await requestFullscreen(containerRef.current)
-      } catch {
-        // Fullscreen can be denied by the browser/user; proceed anyway, the
-        // exit-fullscreen violation check simply won't have anything to detect.
-      }
-
       try {
         const { data } = await client.post<StartAssessmentOut>('/api/assessment/start')
         setAttemptId(data.attempt_id)
@@ -182,8 +175,8 @@ export default function AssessmentPage() {
 
   if (loading) {
     return (
-      <div className="app-panel flex min-h-full items-center justify-center text-on-surface">
-        <p className="text-sm">Preparing your assessment...</p>
+      <div className="app-panel flex min-h-full items-center justify-center text-ink-3">
+        <p role="status" className="text-sm">Preparing your assessment...</p>
       </div>
     )
   }
@@ -191,7 +184,7 @@ export default function AssessmentPage() {
   if (error) {
     return (
       <div className="app-panel flex min-h-full items-center justify-center p-6">
-        <p className="rounded-lg bg-danger-bg p-4 text-sm text-danger-text">{error}</p>
+        <ErrorNote>{error}</ErrorNote>
       </div>
     )
   }
@@ -201,18 +194,21 @@ export default function AssessmentPage() {
   const unansweredCount = questions.length - answeredCount
 
   return (
-    <div ref={containerRef} className="app-panel flex min-h-full flex-col">
-      {/* Header */}
-      <header className="app-header flex items-center justify-between border-b border-border-base bg-surface px-6 py-3">
-        <div className="flex items-center gap-4">
-          <Brand fullLogo />
-          <p className="text-sm font-semibold text-on-surface-variant">{roundLabel} round</p>
-        </div>
+    <div className="app-panel flex min-h-full flex-col">
+      {/* Header: stays in view so the timer is always visible */}
+      <header className="app-header sticky top-0 flex items-center justify-between gap-3 px-4 md:px-7">
+        <Brand fullLogo />
+        <p className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-on-surface sm:block">
+          {roundLabel} Round
+        </p>
         <div
-          className={`rounded-lg px-4 py-1.5 text-sm font-mono font-bold ${
-            secondsRemaining < 300 ? 'bg-danger-bg text-danger-text' : 'bg-primary/10 text-primary'
+          role="timer"
+          aria-label="Time left"
+          className={`flex h-10 items-center gap-2 rounded-control px-4 text-base font-bold tabular-nums ${
+            secondsRemaining < 300 ? 'bg-danger-bg text-danger-fg' : 'bg-accent-tint text-accent-text'
           }`}
         >
+          <Clock size={18} aria-hidden="true" />
           {formatted}
         </div>
       </header>
@@ -227,110 +223,130 @@ export default function AssessmentPage() {
           }}
         />
       ) : (
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-5 py-6 sm:flex-row">
-        {/* Main question area */}
-        <main className="flex-1 rounded-xl border border-border-base bg-surface-container-lowest p-6 shadow-sm">
-          {current && (
-            <>
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Question {currentIndex + 1} of {questions.length}
-              </p>
-              <h2 className="mt-3 text-base font-semibold text-on-surface">{current.question}</h2>
+        <div className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-4 px-4 py-5 md:px-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* Main question area */}
+          <main className="ui-card flex min-w-0 flex-col rounded-surface border border-border-base bg-surface-container-lowest">
+            {current && (
+              <>
+                <div className="border-b border-border-row px-5 py-4">
+                  <p className="text-xs font-semibold tracking-[0.03em] text-accent-text uppercase">
+                    Question {currentIndex + 1} of {questions.length}
+                  </p>
+                  <h2 id="question" className="mt-1.5 whitespace-pre-line text-on-surface">
+                    {current.question}
+                  </h2>
+                </div>
 
-              <div className="mt-5 space-y-3">
-                {current.options.map((option) => {
-                  const selected = answers[current.question_id] === option
-                  return (
-                    <button
-                      key={option}
-                      onClick={() => handleSelectAnswer(current.question_id, option)}
-                      className={`w-full rounded-lg border px-4 py-3 text-left text-sm transition ${
-                        selected
-                          ? 'border-primary bg-primary/10 font-medium text-primary'
-                          : 'border-border-base hover:border-border-base hover:bg-surface-container-low'
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  )
-                })}
-              </div>
+                <div role="radiogroup" aria-labelledby="question" className="flex-1 space-y-3 px-5 py-4">
+                  {current.options.map((option) => {
+                    const selected = answers[current.question_id] === option
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => handleSelectAnswer(current.question_id, option)}
+                        className={`flex w-full items-center gap-3 rounded-control border px-4 py-3 text-left text-sm font-medium text-on-surface ${
+                          selected ? 'border-accent bg-accent-tint' : 'border-border-base hover:border-accent-border hover:bg-hover'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`size-5 shrink-0 rounded-full bg-surface-container-lowest ${
+                            selected ? 'border-[6px] border-accent' : 'border-2 border-outline'
+                          }`}
+                        />
+                        <span className="min-w-0 break-words">{option}</span>
+                      </button>
+                    )
+                  })}
+                </div>
 
-              <div className="mt-8 flex items-center justify-between">
-                <button
-                  onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                  disabled={currentIndex === 0}
-                  className="rounded-[10px] border border-border-base px-5 py-2 text-sm font-medium text-on-surface-variant disabled:opacity-40"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-                  disabled={currentIndex === questions.length - 1}
-                  className={`${buttonClass('primary')}`}
-                >
-                  Next
-                </button>
-              </div>
-            </>
-          )}
-        </main>
+                <div className="flex items-center justify-between gap-3 border-t border-border-row px-5 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                    disabled={currentIndex === 0}
+                    className={buttonClass('secondary')}
+                  >
+                    <ChevronLeft size={17} aria-hidden="true" />
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+                    disabled={currentIndex === questions.length - 1}
+                    className={buttonClass('primary')}
+                  >
+                    Next
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
+              </>
+            )}
+          </main>
 
-        {/* Side navigation */}
-        <aside className="w-full shrink-0 sm:w-64">
-          <QuestionNav
-            totalQuestions={questions.length}
-            currentIndex={currentIndex}
-            answeredQuestionIds={new Set(Object.keys(answers).filter((k) => answers[k]))}
-            questionIds={questions.map((q) => q.question_id)}
-            onJump={setCurrentIndex}
-          />
-        </aside>
-      </div>
+          {/* Side navigation */}
+          <aside className="min-w-0">
+            <QuestionNav
+              totalQuestions={questions.length}
+              currentIndex={currentIndex}
+              answeredQuestionIds={new Set(Object.keys(answers).filter((k) => answers[k]))}
+              questionIds={questions.map((q) => q.question_id)}
+              onJump={setCurrentIndex}
+            />
+          </aside>
+        </div>
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-border-base bg-surface-container-lowest px-6 py-4 text-center">
-        <button
-          onClick={() => setShowSubmitConfirm(true)}
-          className={`${buttonClass('danger')}`}
+      {/* Submit bar */}
+      <footer className="sticky bottom-0 border-t border-border-base bg-surface-container-lowest">
+        <div
+          className={`mx-auto flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-7 ${typing ? 'max-w-5xl' : 'max-w-7xl'}`}
         >
-          Submit {roundLabel}
-        </button>
+          <p className="text-xs text-ink-3">Your answers are saved as you go.</p>
+          <button type="button" onClick={() => setShowSubmitConfirm(true)} className={buttonClass('primary')}>
+            <Send size={16} aria-hidden="true" />
+            Submit {roundLabel}
+          </button>
+        </div>
       </footer>
 
       {/* Submit confirmation */}
       {showSubmitConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm rounded-surface bg-surface-container-lowest p-6 text-center shadow-2xl">
-            <h3 className="text-base font-bold text-on-surface">Submit this round?</h3>
-            <p className="mt-2 text-sm text-on-surface-variant">
-              {typing ? (
-                'Speed is measured over the full time unless you finish the passage.'
-              ) : (
-                <>
-                  You have <strong>{unansweredCount}</strong> unanswered question{unansweredCount === 1 ? '' : 's'}.
-                </>
-              )}{' '}
-              Once submitted, you cannot make further changes.
-            </p>
-            <div className="mt-5 flex gap-3">
-              <button
-                onClick={() => setShowSubmitConfirm(false)}
-                className="flex-1 rounded-[10px] border border-border-base px-4 py-2 text-sm font-medium text-on-surface-variant"
-              >
+        <Dialog
+          icon={Send}
+          tone="info"
+          title="Submit this round?"
+          subtitle={`${roundLabel} Round`}
+          actions={
+            <>
+              <button type="button" onClick={() => setShowSubmitConfirm(false)} className={buttonClass('secondary')}>
                 Keep Reviewing
               </button>
               <button
+                type="button"
                 onClick={() => void submitRound()}
                 disabled={submitting}
-                className={`${buttonClass('primary')} flex-1`}
+                className={buttonClass('primary')}
               >
                 {submitting ? 'Submitting...' : 'Confirm Submit'}
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p>
+            {typing ? (
+              'Speed is measured over the full time unless you finish the passage.'
+            ) : (
+              <>
+                You have <strong>{unansweredCount}</strong> unanswered question{unansweredCount === 1 ? '' : 's'}.
+              </>
+            )}{' '}
+            Once submitted, you cannot make further changes.
+          </p>
+        </Dialog>
       )}
 
       {/* Violation modal */}
@@ -344,7 +360,8 @@ export default function AssessmentPage() {
             if (activeViolation.action_taken === 'TERMINATED') {
               finalizeAndRedirect()
             } else {
-              setActiveViolation(null)
+              // Back to full screen first, so the monitor resumes with something to watch.
+              void requestFullscreen().then(() => setActiveViolation(null))
             }
           }}
         />

@@ -73,8 +73,8 @@ export default function FileUpload({ file, onChange, error, labelledBy }: Props)
             inputRef.current?.click()
           }
         }}
-        className={`flex h-[38px] cursor-pointer items-center justify-center rounded-lg border border-dashed px-3 text-center transition ${
-          dragOver ? 'border-primary bg-primary/5' : 'border-border-base bg-surface-container-low'
+        className={`flex min-h-20 cursor-pointer items-center justify-center rounded-control border border-dashed px-4 py-3 transition ${
+          dragOver ? 'border-accent bg-accent-tint' : error || localError ? 'border-danger-text bg-danger-bg' : 'border-accent-border bg-accent-tint-2 hover:border-accent'
         }`}
       >
         <input
@@ -88,21 +88,19 @@ export default function FileUpload({ file, onChange, error, labelledBy }: Props)
         />
         {!file ? (
           <>
-            <UploadCloud className="mr-2 shrink-0 text-outline" size={16} />
-            <p className="truncate text-xs font-medium text-on-surface-variant">
-              Upload resume{' '}
-              <span className="font-normal text-on-surface-variant">
-                &middot; PDF, DOC, DOCX &middot; Max {MAX_SIZE_MB}MB
-              </span>
+            <UploadCloud className="mr-3 shrink-0 text-accent-text" size={26} aria-hidden="true" />
+            <p className="min-w-0 text-sm font-semibold text-on-surface">
+              Choose your resume or drop it here
+              <span className="block text-xs font-normal text-ink-3">PDF, DOC or DOCX, up to {MAX_SIZE_MB} MB</span>
             </p>
           </>
         ) : (
           <div className="flex w-full items-center justify-between gap-3 px-1">
             <div className="flex items-center gap-3 overflow-hidden">
-              <FileText className="shrink-0 text-primary" size={16} />
-              <p className="truncate text-xs font-medium text-on-surface">
+              <FileText className="shrink-0 text-accent-text" size={24} aria-hidden="true" />
+              <p className="truncate text-sm font-semibold text-on-surface">
                 {file.name}{' '}
-                <span className="font-normal text-on-surface-variant">{(file.size / 1024).toFixed(0)} KB</span>
+                <span className="block text-xs font-normal text-ink-3">{(file.size / 1024).toFixed(0)} KB</span>
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
