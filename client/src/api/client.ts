@@ -1,6 +1,9 @@
 import axios from 'axios'
 
-export const API_BASE_URL = import.meta.env.API_URL ?? 'http://localhost:8000'
+// The server address: API_URL (vite.config.ts lets it through), or the older name VITE_API_BASE_URL.
+const configuredUrl: string | undefined = import.meta.env.API_URL || import.meta.env.VITE_API_BASE_URL
+
+export const API_BASE_URL = (configuredUrl || 'http://localhost:8000').replace(/\/+$/, '')
 
 const client = axios.create({
   baseURL: API_BASE_URL,
